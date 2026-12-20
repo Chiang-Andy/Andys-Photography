@@ -1,1 +1,22 @@
-{"albums":{},"photos":{},"site":{}}
+{
+ "albums": {},
+ "photos": {},
+ "posts": {},
+ "site": {
+  "settings": {
+   "title": "Andy's Photography",
+   "tagline": "",
+   "intro": "Life Through My Lens",
+   "about": "test",
+   "instagram": "",
+   "email": "",
+   "print": false,
+   "giscus": {
+    "repo": "",
+    "repoId": "",
+    "category": "",
+    "categoryId": ""
+   }
+  }
+ }
+}
