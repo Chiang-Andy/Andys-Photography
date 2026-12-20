@@ -212,7 +212,8 @@
    "people": "Cambria",
    "notes": "",
    "tags": [
-    "Girlfriend"
+    "Girlfriend",
+    "Disneyland"
    ],
    "albums": [],
    "sha": "a18ce043dc5e8a9bd6085be3ee6b4532e2c6c4cbfd8474c8f055175f82fabd59",
@@ -371,7 +372,9 @@
     "Girlfriend",
     "Disneyland"
    ],
-   "albums": [],
+   "albums": [
+    "mxvl0lb72skac3"
+   ],
    "sha": "ba73f7ae0f6897f4c5a521a3508792375c678756e1226d0508172d27be069c3c",
    "ph": "1503040307030a11730a0a0a07032c74410e221a1b0905430d155857331103130e1a5349220f0b167d7c736e534f4d506e807c878476694e85a99a8e94877042",
    "full": "photos/mxvkg5ni2eeaid.jpg",
