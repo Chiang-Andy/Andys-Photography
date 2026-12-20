@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--
+  Andy's Photography
+  ------------------
+  This file only holds the page structure. Everything else lives in:
+    css/style.css   how it looks
+    js/util.js      small shared helpers
+    js/state.js     the photo/album data and helpers that read it
+    js/views.js     builds the HTML for each page (cover, reel, albums…)
+    js/reel.js      the scrolling photo reel and cover parallax
+    js/menu.js      the full-screen "+" menu
+    js/viewer.js    the full-screen photo view (captions, tags, comments)
+    js/owner.js     owner-only dialogs (albums, notes, site settings)
+    js/upload.js    resizing and uploading photos and videos
+    js/storage.js   saving everything to your GitHub repo
+    js/main.js      starts the site, works out which page to show
+  The scripts load in that order and share names, so a later file can use what an
+  earlier one defines. Keep the order if you add a file.
+  Your photos and data live in data/site.json and the photos/ folder.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andy's Photography</title>
+<meta name="description" content="Life Through My Lens">
+<meta name="theme-color" content="#1d1d1d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="loading">
+
+<!-- ========== Header: "+ Albums" on the left, name in the middle, links on the right ========== -->
+<header class="hdr" id="hdr">
+  <div class="hleft">
+    <button class="plus cap" data-act="menu"><span class="pl" aria-hidden="true"></span><span class="hide-sm">Albums</span></button>
+    <div class="hl cap" id="hl"></div>
+  </div>
+  <a class="brand" id="brand" href="#home">Andy's Photography</a>
+  <nav class="nav cap" id="nav" aria-label="Sections">
+    <span class="sync" id="sync" hidden></span>
+    <span class="links hide-sm">
+      <a class="roll" href="#home" data-r="home"><i><span data-t="Index">Index</span></i></a><span class="sl">/</span>
+      <a class="roll" href="#latest" data-r="latest"><i><span data-t="Latest">Latest</span></i></a><span class="sl">/</span>
+      <a class="roll" href="#years" data-r="years"><i><span data-t="Years">Years</span></i></a><span class="sl">/</span>
+      <a class="roll" href="#about" data-r="about"><i><span data-t="About">About</span></i></a>
+    </span>
+    <button class="plus cap" data-act="menu" aria-label="Open menu"><span class="show-sm">Menu</span><span class="pl" aria-hidden="true"></span></button>
+  </nav>
+</header>
+
+<!-- ========== The current page is drawn in here by js/main.js ========== -->
+<main id="main"></main>
+
+<!-- ========== Reel overlay: numbered list on the sides and the big title under the photo ========== -->
+<div class="ov" id="ov" hidden>
+  <ol class="lst" id="lst"></ol>
+  <div class="mrow cap" id="mrow"></div>
+  <div class="bt" id="bt"><h2 id="btT"></h2><p class="cap" id="btS"></p></div>
+</div>
+
+<!-- ========== Bottom bar: counter on the left, buttons on the right ========== -->
+<div class="bb" id="bb"><span class="cnt cap" id="cnt"></span><div class="r" id="bbR"></div></div>
+
+<!-- ========== Full-screen "+" menu ========== -->
+<div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <button class="ib close" data-act="menuClose" aria-label="Close menu">✕</button>
+  <div class="menu-in">
+    <nav class="msec" id="msec"></nav>
+    <ol class="malb" id="malb"></ol>
+  </div>
+  <img class="aprev" id="mprev" alt="">
+</div>
+
+<!-- ========== Photo viewer ========== -->
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <button class="ib close" id="lbClose" aria-label="Close">✕</button>
+  <div class="stage" id="lbStage">
+    <figure class="frame" id="lbFrame">
+      <img id="lbImg" alt="">
+      <video id="lbVid" controls playsinline hidden></video>
+      <figcaption class="strip cap" id="lbStrip"></figcaption>
+    </figure>
+    <button class="ib prev" id="lbPrev" aria-label="Previous photo">←</button>
+    <button class="ib next" id="lbNext" aria-label="Next photo">→</button>
+  </div>
+  <aside class="side">
+    <div class="cap mu" id="lbCount"></div>
+    <h2 id="lbTitle"></h2>
+    <div class="stack cap" id="lbStack"></div>
+    <div class="tags" id="lbTags"></div>
+    <p class="notes" id="lbNotes"></p>
+    <div class="edit cap" id="lbEdit" hidden>
+      <label class="f">Title<input class="in" id="lbCapIn" maxlength="120" placeholder="Give this photo a title"></label>
+      <label class="f">Place<input class="in" id="lbPlace" maxlength="120" placeholder="Disneyland, Anaheim"></label>
+      <label class="f">People<input class="in" id="lbPeople" maxlength="160" placeholder="Mom, Jess"></label>
+      <label class="f">Tags, separated by commas<input class="in" id="lbTagsIn" maxlength="300" placeholder="Family, Night, Food" autocapitalize="words"></label>
+      <label class="f">Notes<textarea class="in" id="lbNotesIn" maxlength="2000" placeholder="The story behind it…"></textarea></label>
+      <label class="f">Date taken<input class="in" type="date" id="lbDate"></label>
+      <div class="row"><button class="chip g" id="lbAlbums">Albums…</button><button class="chip g" id="lbCover" hidden>Set as album cover</button><button class="chip g danger" id="lbDel">Delete</button></div>
+    </div>
+    <section class="cmts" id="lbCmts" hidden>
+      <div class="cap mu">Comments</div>
+      <p class="hint" id="lbCmtHint"></p>
+      <div id="giscus"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- ========== Owner dialogs ========== -->
+<dialog id="upDlg"><form method="dialog" id="upForm" class="cap">
+  <h2>Add photos</h2>
+  <label class="drop" id="upDrop">
+    <span>Drag photos or videos here, or</span>
+    <span class="chip">Choose files</span>
+    <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
+  </label>
+  <div class="thumbs" id="upThumbs"></div>
+  <label class="f">Put them in<select class="in" id="upAlbum"></select></label>
+  <label class="f" id="upNewWrap" hidden>New album name<input class="in" type="text" id="upNewName" placeholder="Disneyland trip"></label>
+  <label class="f">Tags for all of them (optional)<input class="in" type="text" id="upTags" placeholder="Family, Summer"></label>
+  <div class="prog" id="upProg" hidden><i></i></div>
+  <p class="msg" id="upMsg"></p>
+  <div class="acts"><button class="chip g" value="cancel" id="upCancel">Cancel</button><button class="chip" id="upGo" value="default">Upload</button></div>
+</form></dialog>
+
+<dialog id="alDlg"><form method="dialog" id="alForm" class="cap">
+  <h2 id="alTitle">New album</h2>
+  <label class="f">Name<input class="in" type="text" id="alName" required maxlength="80" placeholder="Disneyland trip"></label>
+  <label class="f">Description (optional)<textarea class="in" id="alDesc" maxlength="600" placeholder="Three days of rides, churros and fireworks."></textarea></label>
+  <div class="acts"><button class="chip g danger" id="alDel" value="del" hidden style="margin-right:auto">Delete album</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="noteDlg"><form method="dialog" id="noteForm" class="cap">
+  <h2 id="noteTitle">New note</h2>
+  <label class="f">Headline<input class="in" type="text" id="noteHead" required maxlength="120" placeholder="Back from Disneyland"></label>
+  <label class="f">Text<textarea class="in" id="noteBody" maxlength="4000" placeholder="A few words about it…"></textarea></label>
+  <label class="f">Date<input class="in" type="date" id="noteDate"></label>
+  <label class="f">Link to an album (optional)<select class="in" id="noteAlbum"></select></label>
+  <div class="acts"><button class="chip g danger" id="noteDel" value="del" hidden style="margin-right:auto">Delete note</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="siteDlg"><form method="dialog" id="siteForm" class="cap">
+  <h2>Your site</h2>
+  <label class="f">Site name<input class="in" type="text" id="siteName" maxlength="60"></label>
+  <label class="f">Tagline (top left)<input class="in" type="text" id="siteTag" maxlength="140" placeholder="Photographs · Los Angeles"></label>
+  <label class="f">Intro line on the cover<input class="in" type="text" id="siteIntro" maxlength="160" placeholder="Life Through My Lens"></label>
+  <label class="f">About page (a blank line starts a new paragraph)<textarea class="in" id="siteAbout" maxlength="4000" placeholder="I'm Andy. I take photos of…"></textarea></label>
+  <label class="f">Instagram username<input class="in" type="text" id="siteIg" maxlength="60" placeholder="andyshoots" autocapitalize="off" spellcheck="false"></label>
+  <label class="f">Email to show on About<input class="in" type="text" id="siteEmail" maxlength="120" autocapitalize="off" spellcheck="false"></label>
+  <label class="tick"><input type="checkbox" id="sitePrint"> Show opened photos in a white print border</label>
+  <details><summary>Comments (optional, uses giscus)</summary><div>
+    <p class="msg">Visitors sign in with GitHub to comment. Comments are saved as Discussions in your repo. See the README for the four values to paste here. Leave them empty to keep comments off.</p>
+    <label class="f">Repository (username/repo)<input class="in" type="text" id="gRepo" spellcheck="false" autocapitalize="off"></label>
+    <label class="f">Repository ID<input class="in" type="text" id="gRepoId" spellcheck="false" autocapitalize="off" placeholder="R_kgDO…"></label>
+    <label class="f">Discussion category<input class="in" type="text" id="gCat" spellcheck="false" placeholder="Announcements"></label>
+    <label class="f">Category ID<input class="in" type="text" id="gCatId" spellcheck="false" autocapitalize="off" placeholder="DIC_kwDO…"></label>
+  </div></details>
+  <div class="acts"><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="pickDlg"><form method="dialog" class="cap">
+  <h2>Albums for this photo</h2>
+  <div class="checks" id="pickList"></div>
+  <div class="acts"><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="askDlg"><form method="dialog" class="cap">
+  <h2 id="askT">Are you sure?</h2>
+  <p class="msg" id="askM"></p>
+  <div class="acts"><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok" id="askOk">Delete</button></div>
+</form></dialog>
+
+<dialog id="cnDlg"><form method="dialog" id="cnForm" class="cap">
+  <h2>Owner sign-in</h2>
+  <p class="msg" id="cnMsg"></p>
+  <label class="f">GitHub username<input class="in" type="text" id="cnOwner" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+  <label class="f">Repository name<input class="in" type="text" id="cnRepo" autocapitalize="off" spellcheck="false" placeholder="andys-photography"></label>
+  <label class="f">Branch<input class="in" type="text" id="cnBranch" autocapitalize="off" spellcheck="false"></label>
+  <label class="f">Access token<input class="in" type="password" id="cnToken" autocomplete="off" spellcheck="false"></label>
+  <p class="msg">Use a fine-grained token for this one repo with Contents: Read and write. It stays in this browser only.</p>
+  <div class="acts"><button class="chip g danger" value="out" id="cnOut" style="margin-right:auto" formnovalidate>Disconnect</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Connect</button></div>
+</form></dialog>
+
+<div class="dropall" id="dropAll" hidden>Drop to add photos</div>
+<div class="toast cap" id="toast" hidden></div>
+
+<script src="js/util.js" defer></script>
+<script src="js/state.js" defer></script>
+<script src="js/views.js" defer></script>
+<script src="js/reel.js" defer></script>
+<script src="js/menu.js" defer></script>
+<script src="js/viewer.js" defer></script>
+<script src="js/owner.js" defer></script>
+<script src="js/upload.js" defer></script>
+<script src="js/storage.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

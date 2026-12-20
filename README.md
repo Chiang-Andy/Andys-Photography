@@ -1,0 +1,82 @@
+# Andy's Photography
+
+A photo and video portfolio that runs on GitHub Pages. You add photos from any device (phone or computer) right on the website. They're saved into this repository, and everyone who visits sees them.
+
+## What's in this folder
+
+| File | What it does |
+|---|---|
+| `index.html` | The page structure: header, menu, photo viewer, dialogs |
+| `css/style.css` | How everything looks |
+| `js/util.js` | Small shared helpers |
+| `js/state.js` | The photo and album data, plus helpers that read it |
+| `js/views.js` | Builds each page: cover, reel, albums, years, tags, latest, about |
+| `js/reel.js` | The scrolling reel and the drifting cover photos |
+| `js/menu.js` | The full-screen "+" menu |
+| `js/viewer.js` | The full-screen photo view with captions, tags and comments |
+| `js/owner.js` | Owner-only dialogs: albums, notes, site settings |
+| `js/upload.js` | Resizing and uploading photos and videos |
+| `js/storage.js` | Saving everything to this GitHub repo |
+| `js/main.js` | Starts the site and decides which page to show |
+| `data/site.json` | Your albums, captions, tags, notes and settings (the site writes this) |
+| `photos/` | Your uploaded photos and videos (the site writes these) |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+
+The `js` files load in the order listed above (see the bottom of `index.html`), and each can use what the ones before it define. If you add a file, add its `<script>` line in the right place.
+
+**Opening it from your computer:** you can double-click `index.html`. Your photos live on GitHub, so the first time, tap **Owner** and sign in. After that, this computer remembers which repo is yours and shows your photos every time you open the file, even if you sign out. Changes you make there save straight to GitHub, just like on the live site.
+
+## Setup (once)
+
+1. **Create a repository** on GitHub, for example `andys-photography`. It must be **Public** for free GitHub Pages, which means anyone can see the photos in the repo.
+2. **Upload these files** to it. On the repo page choose *Add file → Upload files*, then drag in everything from this folder, including the `css`, `js`, `data` and `photos` folders and the hidden `.nojekyll` file. On a Mac, press Cmd+Shift+. in Finder to show hidden files. Commit to the `main` branch.
+3. **Turn on Pages**: open *Settings → Pages*, then under *Build and deployment* choose *Deploy from a branch*, branch `main`, folder `/ (root)`, and Save. Your site will be at `https://YOUR-USERNAME.github.io/andys-photography/`.
+4. **Make a token**: open GitHub *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
+   - Repository access: *Only select repositories* → `andys-photography`
+   - Permissions → Repository permissions → **Contents: Read and write**
+   - Choose an expiration (when it expires, make a new one and sign in again)
+   - Copy the token (starts with `github_pat_`)
+5. **Sign in**: open your site, tap **Owner** at the bottom right, paste the token and tap Connect.
+
+Do step 5 once on each device (and each browser) you want to upload from. Visitors never need it and never see the edit buttons.
+
+**Updating to a new version of the site:** upload the new `index.html`, `README.md`, `css` and `js` folders to replace the old ones. Don't replace `data/site.json` or the `photos` folder; those hold your photos.
+
+## The pages
+
+- **Index (home):** a cover with your name in huge type and photos drifting at different speeds as you scroll. Below it is the reel: every photo in random order, scrolling through the middle, with a numbered list on the sides and the current photo's title underneath. Tap the middle photo to open it.
+- **"+" menu:** the "+" at the top opens a full-screen menu with every section and your albums in big type.
+- **Albums:** your albums, plus tag buttons to browse by.
+- **Latest:** new albums, days you uploaded photos, and notes you write, newest first.
+- **Years:** every year you have photos from. Tap one to see that year's photos in order.
+- **Tags:** every tag, with how many photos have it.
+- **About:** your About text in large type, with your Instagram and email if you add them.
+- **Grid view** (bottom right) switches any photo page between the reel and a tiled grid.
+
+## Adding and editing (owner)
+
+- **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates and the camera name are read from the photo automatically when it has that data.
+- **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
+- **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
+- **＋ Write a note** (on the Latest page) posts a short update. You can link it to an album.
+- **Site** changes your site name, tagline, cover intro line, About text, Instagram, email, the white print border around opened photos, and comments.
+- Wait for the top right to say *Saved ✓* before you close the page.
+- **Videos** up to 50 MB can be added. They play silently in the reel and with sound when opened. iPhone videos (.mov) play best in Safari; Chrome and Android may not play some of them.
+
+## Comments (optional)
+
+Visitors can comment on each photo with [giscus](https://giscus.app), which stores comments as GitHub Discussions in your repo. Commenters sign in with a GitHub account.
+
+1. In your repo, open *Settings → General → Features* and turn on **Discussions**.
+2. Install the giscus app at https://github.com/apps/giscus and give it access to the repo.
+3. At https://giscus.app, enter your repo and choose a category (for example *Announcements*). Then scroll to *Enable giscus* and copy the values of `data-repo`, `data-repo-id`, `data-category` and `data-category-id`.
+4. On your site, open **Site → Comments**, paste those four values, and Save.
+
+You can moderate comments in the repo's Discussions tab.
+
+## Safety and limits
+
+- Only someone with your token can change the site. Keep it private. If you lose a device, delete the token on GitHub and make a new one.
+- To sign a browser out, open the **+** menu, tap **Owner: signed in · sign out**, then **Disconnect**.
+- GitHub suggests keeping a repo under about 1 GB. Photos are shrunk before upload (around 0.3–0.8 MB each with thumbnail), so that's roughly 1,500+ photos, fewer if you add many videos.
+- New photos show for visitors after GitHub Pages redeploys, usually about a minute.
