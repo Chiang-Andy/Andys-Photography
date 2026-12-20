@@ -5,6 +5,12 @@
    "desc": "A four-day trip to Los Angeles with my girlfriend Cambria!",
    "created": 1797746182176,
    "cover": ""
+  },
+  "mxvhzjfsw4wra3": {
+   "name": "Food",
+   "desc": "",
+   "created": 1797750090280,
+   "cover": ""
   }
  },
  "photos": {
@@ -63,6 +69,25 @@
    "camera": "RICOH GR IV HDF",
    "taken": 1794319506000,
    "added": 1797746078695
+  },
+  "mxvhzjj7f0i6iu": {
+   "caption": "",
+   "place": "",
+   "people": "",
+   "notes": "",
+   "tags": [
+    "Food"
+   ],
+   "albums": [
+    "mxvhzjfsw4wra3"
+   ],
+   "full": "photos/mxvhzjj729puap.jpg",
+   "thumb": "photos/mxvhzjj77o5zp5.jpg",
+   "w": 1600,
+   "h": 2400,
+   "camera": "Apple iPhone 18 Pro Max",
+   "taken": 1796628796000,
+   "added": 1797750090403
   }
  },
  "posts": {},
