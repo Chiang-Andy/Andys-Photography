@@ -76,10 +76,12 @@
   },
   "mxvk8apl3qq6xw": {
    "caption": "LA Nightwalk",
-   "place": "",
-   "people": "",
+   "place": "Downtown, Los Angeles",
+   "people": "Cambria",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Girlfriend"
+   ],
    "albums": [],
    "sha": "f22da27374fe1942ea06b6d278f07153954a64d0578bd4c90e1223086d22ccc8",
    "ph": "1e603b2339532a261d70573d437d4e353a48493027413d2f415c40171452552b436a69358c88534c5171b6e5e6e2bd3d4d6aa4d5ceb5c7ba39555b65907e928e",
