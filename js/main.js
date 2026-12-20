@@ -110,7 +110,8 @@ function bottomBar(r, mode) {
   if (app.editor && r.page === 'latest') b.push(btn('newNote', '＋ Write a note'));
   if (app.editor) b.push(btn('site', 'Site'), btn('add', '＋ Add photos', true));
   else b.push(btn('connect', 'Owner'));
-  $('bbR').innerHTML = b.join('');
+  // Listed bottom-up, so the first item sits right above the ☰ button and appears first.
+  $('bbR').innerHTML = b.reverse().map((h, k) => h.replace('<button ', `<button style="--k:${b.length - 1 - k}" `)).join('');
   if (mode !== 'reel') {
     const counts = { albums: plural(S.albums.length, 'album'), tags: plural(allTags().length, 'tag'), latest: '', about: '', years: '' };
     $('cnt').textContent = r.page in counts ? counts[r.page] : app.current.length ? plural(app.current.length) : '';
@@ -118,8 +119,17 @@ function bottomBar(r, mode) {
 }
 
 /* ---------- clicks ---------- */
+/** Open or close the ☰ options. */
+function setOptions(open) {
+  $('bb').classList.toggle('open', open);
+  $('bbT').setAttribute('aria-expanded', open);
+  $('bbT').setAttribute('aria-label', open ? 'Close options' : 'Options');
+}
+
 document.addEventListener('click', e => {
   const t = e.target;
+  // Any click other than on the ☰ button closes the options (after doing what was clicked).
+  if ($('bb').classList.contains('open') && !t.closest('#bbT')) setOptions(false);
   // Links inside the menu close it even when they point at the page you're already on.
   if (t.closest('#menu a[href^="#"]')) { closeMenu(); return; }
   const tile = t.closest('.tile'); if (tile) return openViewer(+tile.dataset.i, prefer);
@@ -131,6 +141,7 @@ document.addEventListener('click', e => {
   const act = el.dataset.act, r = route();
   if (act === 'editPost') { e.preventDefault(); e.stopPropagation(); return noteDialog(S.posts.find(p => p.id === el.dataset.id)); }
   switch (act) {
+    case 'bbToggle': return setOptions(!$('bb').classList.contains('open'));
     case 'menu': return openMenu(r.page);
     case 'menuClose': return closeMenu();
     case 'shuffle': shuffle(); scrollTo(0, 0); return render('top');
@@ -149,6 +160,7 @@ document.addEventListener('click', e => {
 });
 
 addEventListener('hashchange', () => {
+  setOptions(false);
   closeMenu();
   closeViewer({ jump: false });
   scrollTo(0, 0);
@@ -157,6 +169,7 @@ addEventListener('hashchange', () => {
 
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (e.key === 'Escape' && $('bb').classList.contains('open')) return setOptions(false);
   if (e.key === 'Escape' && menuOpen()) return closeMenu();
   if (!$('lb').hidden || menuOpen() || document.body.dataset.mode !== 'reel') return;
   if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goTo(active + 1); }

@@ -197,7 +197,22 @@ button.arow { width: 100%; background: none; border: 0; border-top: 1px solid va
 /* ---------- 6. Bottom bar ---------- */
 .bb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: space-between; align-items: end; gap: 12px; padding: 12px var(--pad) 14px; pointer-events: none; }
 .bb > * { pointer-events: auto; }
-.bb .r { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.bbw { position: relative; }
+/* the ☰ button, which turns into an × when open */
+.bbt { width: 44px; height: 44px; padding: 0; justify-content: center; }
+.burger { position: relative; display: block; width: 18px; height: 12px; }
+.burger i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform .4s var(--ease), opacity .25s; }
+.burger i:nth-child(1) { top: 0; }
+.burger i:nth-child(2) { top: 5.25px; }
+.burger i:nth-child(3) { bottom: 0; }
+.bb.open .burger i:nth-child(1) { transform: translateY(5.25px) rotate(45deg); }
+.bb.open .burger i:nth-child(2) { opacity: 0; }
+.bb.open .burger i:nth-child(3) { transform: translateY(-5.25px) rotate(-45deg); }
+/* the options stack up above the button, one after another */
+.bbm { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; visibility: hidden; pointer-events: none; transition: visibility 0s .35s; }
+.bbm > * { opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .4s var(--ease); transition-delay: calc(var(--k) * 35ms); }
+.bb.open .bbm { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.bb.open .bbm > * { opacity: 1; transform: none; }
 .cnt { font-variant-numeric: tabular-nums; padding-bottom: 12px; }
 .chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; text-decoration: none; }
 .chip.g { background: rgba(29,29,29,.6); color: var(--ink); border-color: var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }

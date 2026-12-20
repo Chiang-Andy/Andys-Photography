@@ -63,7 +63,14 @@
 </div>
 
 <!-- ========== Bottom bar: counter on the left, buttons on the right ========== -->
-<div class="bb" id="bb"><span class="cnt cap" id="cnt"></span><div class="r" id="bbR"></div></div>
+<div class="bb" id="bb">
+  <span class="cnt cap" id="cnt"></span>
+  <!-- The ☰ button opens a stack of options (Shuffle, Grid view, Add photos…) above it -->
+  <div class="bbw">
+    <div class="bbm" id="bbR"></div>
+    <button class="chip g bbt" id="bbT" data-act="bbToggle" aria-expanded="false" aria-controls="bbR" aria-label="Options"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  </div>
+</div>
 
 <!-- ========== Full-screen "+" menu ========== -->
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
