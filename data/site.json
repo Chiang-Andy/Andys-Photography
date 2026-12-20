@@ -1,5 +1,12 @@
 {
- "albums": {},
+ "albums": {
+  "mxvfnrxckgt6ke": {
+   "name": "Disneyland Trip",
+   "desc": "A four-day trip to Los Angeles with my girlfriend Cambria!",
+   "created": 1797746182176,
+   "cover": ""
+  }
+ },
  "photos": {
   "mxvfib72pd7s1l": {
    "caption": "",
