@@ -1,6 +1,22 @@
 {
  "albums": {},
- "photos": {},
+ "photos": {
+  "mxvfib72pd7s1l": {
+   "caption": "",
+   "place": "",
+   "people": "",
+   "notes": "",
+   "tags": [],
+   "albums": [],
+   "full": "photos/mxvfib72ck1xgq.jpg",
+   "thumb": "photos/mxvfib72dnp9qh.jpg",
+   "w": 1350,
+   "h": 2400,
+   "camera": "Apple iPhone 18 Pro Max",
+   "taken": 1797562160000,
+   "added": 1797745927214
+  }
+ },
  "posts": {},
  "site": {
   "settings": {
