@@ -22,7 +22,9 @@
    "place": "Oyster Bar, Las Vegas",
    "people": "",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Food"
+   ],
    "albums": [],
    "full": "photos/mxvjfdk3pvgfsz.jpg",
    "thumb": "photos/mxvjfdk3s90iff.jpg",
