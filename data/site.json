@@ -108,5 +108,21 @@
   }
  },
  "posts": {},
- "site": {}
+ "site": {
+  "settings": {
+   "title": "Andy's Photography",
+   "tagline": "",
+   "intro": "Life Through My Lens",
+   "about": "",
+   "instagram": "aro.chiang",
+   "email": "",
+   "print": true,
+   "giscus": {
+    "repo": "Chiang-Andy/Andys-Photography",
+    "repoId": "R_kgDOWaVcfQ",
+    "category": "Announcements",
+    "categoryId": "DIC_kwDOWaVcfc4DN53A"
+   }
+  }
+ }
 }
