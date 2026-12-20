@@ -9,6 +9,7 @@ const CFG_KEY = 'photo-site-github';   // where the sign-in is remembered in thi
 const REPO_KEY = 'photo-site-repo';    // which repo this is (not secret), so the page can find your photos when opened from your computer
 const MPATH = 'data/site.json';        // the data file in the repo
 const FILE_RE = /^photos\/[\w-]+\.(jpg|mov|mp4|m4v|webm)$/;
+const NO_WRITE = 'This token can sign in but can’t save. On GitHub, edit the token: Repository access → Only select repositories → this repo, and Permissions → Contents → Read and write.';
 
 let cfg = null;
 try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch {}
@@ -118,8 +119,9 @@ async function flush() {
   } catch (e) {
     // Put everything back in the queue so nothing is lost; it retries on the next change.
     ops.unshift(...myOps); myFiles.forEach((b, p) => pendFiles.set(p, b)); myDel.forEach(p => pendDel.add(p));
-    setSync('Not saved: ' + e.message, true);
-    toast('Couldn’t save to GitHub: ' + e.message, 7000);
+    const why = e.status === 403 ? NO_WRITE : e.status === 409 ? 'Your repo is empty. Upload the site files to GitHub first.' : e.message;
+    setSync('Not saved', true);
+    toast('Couldn’t save to GitHub. ' + why, 12000);
     flushing = false; return;
   }
   flushing = false;
@@ -174,8 +176,15 @@ $('cnForm').addEventListener('submit', async e => {
   $('cnMsg').textContent = 'Checking…';
   const prev = cfg; cfg = next;
   try {
-    const r = await gh('');
-    if (!r.permissions?.push) throw new Error('This token can’t write to that repo. Give it Contents: Read and write.');
+    // Checking the repo only shows what your *account* may do, so also check the *token*
+    // can write: save a tiny empty file object. Nothing points to it, so the repo doesn't change.
+    await gh('');
+    try { await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: '', encoding: 'utf-8' }) }); }
+    catch (err) {
+      if (err.status === 409) throw new Error('Your repo is still empty. Upload the site files to GitHub first, then sign in again.');
+      if (err.status === 403 || err.status === 404) throw new Error(NO_WRITE);
+      throw err;
+    }
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch { throw new Error('This browser won’t remember the sign-in (private mode?).'); }
     knownRepo = { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch };
     try { localStorage.setItem(REPO_KEY, JSON.stringify(knownRepo)); } catch {}

@@ -69,7 +69,7 @@ function layoutGrids(prefer) {
 
 /* ---------- tag buttons ---------- */
 const chipsHTML = (tags, current, big) => tags.length
-  ? `<div class="chips${big ? ' big' : ''}">${tags.map(t => `<a class="tagb cap" href="#t-${esc(t.slug)}"${t.slug === current ? ' aria-current="page"' : ''}>${esc(t.name)}${t.count != null ? ` <small>${t.count}</small>` : ''}</a>`).join('')}</div>` : '';
+  ? `<div class="chips${big ? ' big' : ''}">${tags.map(t => `<a class="tagb cap" href="#t-${esc(t.slug)}" data-peek="tag:${esc(t.slug)}"${t.slug === current ? ' aria-current="page"' : ''}>${esc(t.name)}${t.count != null ? ` <small>${t.count}</small>` : ''}</a>`).join('')}</div>` : '';
 
 /* ---------- albums page ---------- */
 function albumRows(withNew) {
@@ -100,9 +100,9 @@ function yearsHTML() {
     ${ys.length ? `<ol class="alist">${ys.map(({ year, photos }, i) => {
       const c = photos[Math.floor(photos.length / 2)], cv = thumb(c);
       const nAlb = new Set(photos.flatMap(p => p.albums || [])).size;
-      return `<li><a class="arow" href="#y-${year}" data-cover="${cv}"><img class="th" src="${cv}" alt="" loading="lazy"><span class="n cap">${pad2(i + 1)}</span><span class="t">${year}</span><span class="c cap">${plural(photos.length)}${nAlb ? ' · ' + plural(nAlb, 'album') : ''}</span><span class="y cap"></span></a></li>`;
+      return `<li><a class="arow" href="#y-${year}" data-peek="year:${year}"><img class="th" src="${cv}" alt="" loading="lazy"><span class="n cap">${pad2(i + 1)}</span><span class="t">${year}</span><span class="c cap">${plural(photos.length)}${nAlb ? ' · ' + plural(nAlb, 'album') : ''}</span><span class="y cap"></span></a></li>`;
     }).join('')}</ol>` : '<p class="mu">Photos will be grouped by the year they were taken.</p>'}
-  </div><img class="aprev" id="aprev" alt="">`;
+  </div>`;
 }
 
 /* ---------- latest page, inspired by Ross Halfin's diary ---------- */

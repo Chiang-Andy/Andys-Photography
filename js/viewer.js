@@ -54,7 +54,7 @@ function showViewer() {
     p.camera && `<span class="mu">${esc(p.camera)}</span>`,
     albums.length && `<span>${albums.map(a => `<a href="#a-${esc(a.id)}">${esc(a.name)}</a>`).join(' · ')}</span>`,
   ].filter(Boolean).join('');
-  $('lbTags').innerHTML = (p.tags || []).map(t => `<a class="tagb cap" href="#t-${esc(slug(t))}">${esc(t)}</a>`).join('');
+  $('lbTags').innerHTML = (p.tags || []).map(t => `<a class="tagb cap" href="#t-${esc(slug(t))}" data-peek="tag:${esc(slug(t))}">${esc(t)}</a>`).join('');
   $('lbNotes').textContent = p.notes || ''; $('lbNotes').hidden = !p.notes;
 
   // Owner fields (don't overwrite one that's being typed in).
