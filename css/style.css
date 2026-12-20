@@ -353,6 +353,7 @@ dialog.wide { width: min(860px, calc(100vw - 24px)); }
 .ubtn span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ubtn:hover span:nth-child(2) { text-decoration: underline; }
 .ubody .msg b { color: var(--ink); font-weight: 500; }
+.uclean { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border: 1px solid var(--line); }
 
 /* ---------- 9. Dialogs, forms, toasts ---------- */
 dialog { border: 1px solid var(--line); border-radius: 0; padding: 0; background: #181818; color: var(--ink); width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }

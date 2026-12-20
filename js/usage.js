@@ -48,10 +48,20 @@ async function usageDialog() {
     <div class="ubar" role="img" aria-label="${esc(rows.map(r => `${r[1]} ${size(r[3])}`).join(', '))}">${rows.map(r => `<i class="u-${r[0]}" style="width:${pct(r[3])}%"></i>`).join('')}</div>
     <ul class="ulist">${rows.map(r => `<li><i class="dot u-${r[0]}"></i><span><b>${r[1]}</b><small class="mu">${esc(r[2])}</small></span><span class="usz">${size(r[3])}</span></li>`).join('')}</ul>
     <p class="msg">Room for about <b>${room.toLocaleString()}</b> more photos at your average of ${size(avg)} each${videos.length ? ' (fewer if you add videos)' : ''}.</p>
+    ${strayB ? `<div class="uclean"><p class="msg">Unused files are left over from photos the site no longer lists, so nobody sees them. Removing them frees ${size(strayB)}.</p><button type="button" class="chip g" id="uClean">Remove unused files</button></div>` : ''}
     ${pending ? `<p class="msg">${plural(pending, 'item')} still saving to GitHub, not counted yet.</p>` : ''}
     ${biggest.length ? `<p class="cap mu" style="margin-top:8px">Biggest items</p><ul class="ubiggest">${biggest.map(p => `<li><button type="button" class="ubtn" data-open="${esc(p.id)}"><img src="${esc(src(p.thumb || p.full))}" alt=""><span>${esc(titleOf(p))}${isVid(p) ? ' <small class="mu">· video</small>' : ''}</span><span class="usz">${size(sizeOf(p))}</span></button></li>`).join('')}</ul>` : ''}
     <p class="msg">GitHub’s own total for the repo is ${size(info.repoKB * 1024)}. That number also counts deleted photos, which GitHub keeps in the repo’s history, so deleting photos doesn’t always lower it. It can also take a while to update.</p>
     ${info.truncated ? '<p class="msg">Your repo has so many files that GitHub only listed some of them, so these numbers may be low.</p>' : ''}`;
+
+  // Remove the leftovers (only files inside photos/ that no photo uses).
+  const btn = $('uClean');
+  if (btn) btn.onclick = async () => {
+    if (!await ask(`Remove ${plural(strays.length, 'unused file')}?`, `They aren’t used by any photo on your site, so nothing visible changes. This frees ${size(strayB)} and can’t be undone.`, 'Remove')) return;
+    for (const f of strays) await app.assets.delete(f.path);
+    btn.disabled = true; btn.textContent = 'Removing…';
+    toast('Removing unused files. Saving to GitHub…', 5000);
+  };
 }
 
 // Tapping one of the biggest items opens it on the Index.
