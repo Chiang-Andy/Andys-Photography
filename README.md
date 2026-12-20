@@ -12,6 +12,7 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/state.js` | The photo and album data, plus helpers that read it |
 | `js/views.js` | Builds each page: cover, reel, albums, years, tags, latest, about |
 | `js/reel.js` | The scrolling reel and the drifting cover photos |
+| `js/peek.js` | Photo previews when you hover a tag or year (or press and hold on a phone) |
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
 | `js/owner.js` | Owner-only dialogs: albums, notes, site settings |
@@ -48,8 +49,8 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **"+" menu:** the "+" at the top opens a full-screen menu with every section and your albums in big type.
 - **Albums:** your albums, plus tag buttons to browse by.
 - **Latest:** new albums, days you uploaded photos, and notes you write, newest first.
-- **Years:** every year you have photos from. Tap one to see that year's photos in order.
-- **Tags:** every tag, with how many photos have it.
+- **Years:** every year you have photos from. Hover a year (or press and hold on a phone) to preview a few of its photos, and tap one to see them all in order.
+- **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
 - **About:** your About text in large type, with your Instagram and email if you add them.
 - **Grid view** (bottom right) switches any photo page between the reel and a tiled grid.
 

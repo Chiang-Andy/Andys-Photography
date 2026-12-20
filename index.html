@@ -8,6 +8,7 @@
     js/state.js     the photo/album data and helpers that read it
     js/views.js     builds the HTML for each page (cover, reel, albums…)
     js/reel.js      the scrolling photo reel and cover parallax
+    js/peek.js      photo previews when hovering (or holding) tags and years
     js/menu.js      the full-screen "+" menu
     js/viewer.js    the full-screen photo view (captions, tags, comments)
     js/owner.js     owner-only dialogs (albums, notes, site settings)
@@ -184,6 +185,9 @@
   <div class="acts"><button class="chip g danger" value="out" id="cnOut" style="margin-right:auto" formnovalidate>Disconnect</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Connect</button></div>
 </form></dialog>
 
+<!-- ========== Photo preview fan for tags and years (js/peek.js) ========== -->
+<div class="peek" id="peek" hidden aria-hidden="true"></div>
+
 <div class="dropall" id="dropAll" hidden>Drop to add photos</div>
 <div class="toast cap" id="toast" hidden></div>
 
@@ -191,6 +195,7 @@
 <script src="js/state.js" defer></script>
 <script src="js/views.js" defer></script>
 <script src="js/reel.js" defer></script>
+<script src="js/peek.js" defer></script>
 <script src="js/menu.js" defer></script>
 <script src="js/viewer.js" defer></script>
 <script src="js/owner.js" defer></script>
