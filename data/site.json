@@ -1,5 +1,12 @@
 {
- "albums": {},
+ "albums": {
+  "mxvl0lb72skac3": {
+   "name": "Disneyland Trip",
+   "desc": "A four-day trip to California, Los Angeles, with my girlfriend!",
+   "created": 1797755178211,
+   "cover": ""
+  }
+ },
  "photos": {
   "mxvjfdiiovz2tx": {
    "caption": "Cat by the Window",
