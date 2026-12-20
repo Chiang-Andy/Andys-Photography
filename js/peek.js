@@ -1,18 +1,20 @@
 'use strict';
 /* Photo previews ("peeks"): a small fan of up to 4 photos.
    - Tags: hover with a mouse and the fan follows the cursor.
-   - Years: hover a year and a bigger fan appears in the middle, behind the list.
+   - Albums and years: hover one and a bigger fan appears in the middle of the page, in front
+     of the dividing lines but behind the names, so the names stay readable.
    - Phones: press and hold a tag or a year to see the fan; let go to hide it
      (holding doesn't open the link, a normal tap still does).
-   Anything with data-peek="tag:<slug>" or data-peek="year:<year>" gets a preview. */
+   Anything with data-peek="tag:<slug>", "album:<id>" or "year:<year>" gets a preview. */
 
 const MAX = 4;
 const HOLD_MS = 420;   // how long to press on a phone before the preview shows
 
-/** Up to 4 photos spread across the set (first, middle, last…) so the fan shows variety. */
-function pick(list) {
-  if (list.length <= MAX) return list;
-  return Array.from({ length: MAX }, (_, i) => list[Math.round(i * (list.length - 1) / (MAX - 1))]);
+/** Up to n photos spread across the set (first, middle, last…) so the fan shows variety. */
+function pick(list, n = MAX) {
+  if (list.length <= n) return list;
+  if (n === 1) return [list[0]];
+  return Array.from({ length: n }, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
 }
 
 /** Photos and a label for a data-peek value. */
@@ -20,15 +22,24 @@ function lookup(key) {
   const [kind, id] = key.split(':');
   if (kind === 'tag') { const t = allTags().find(x => x.slug === id); return { photos: tagPhotos(id), label: t?.name || id }; }
   if (kind === 'year') return { photos: yearPhotos(id), label: id };
+  if (kind === 'album') {
+    const a = albumById(id), all = a ? albumPhotos(id) : [], c = a && coverOf(a);
+    // The album cover goes on top of the fan (drawn last), with others from the album behind it.
+    const fan = c ? [...pick(all.filter(p => p.id !== c.id), MAX - 1), c] : pick(all);
+    return { photos: all, fan, label: a?.name || '' };
+  }
   return { photos: [], label: '' };
 }
 
 /** Show the fan. mode 'cursor' = small, next to the pointer; 'center' = big, middle of the screen. */
 function show(key, mode, x, y) {
-  const { photos, label } = lookup(key);
+  const { photos, fan, label } = lookup(key);
   const el = $('peek');
   if (!photos.length) return hide();
-  const ps = pick(photos), mid = (ps.length - 1) / 2;
+  // Inside the + menu the fan has to live in the menu, or the menu would cover it.
+  const home = !$('menu').hidden ? $('menu') : document.body;
+  if (el.parentNode !== home) home.appendChild(el);
+  const ps = fan || pick(photos), mid = (ps.length - 1) / 2;
   el.className = 'peek ' + mode;
   el.innerHTML = ps.map((p, i) => {
     const off = i - mid;
@@ -51,7 +62,7 @@ function place(x, y) {
   el.style.left = Math.max(8, left) + 'px'; el.style.top = top + 'px';
 }
 
-const modeFor = el => (el.dataset.peek.startsWith('year:') ? 'center' : 'cursor');
+const modeFor = el => (/^(year|album):/.test(el.dataset.peek) ? 'center' : 'cursor');
 
 /* ---------- mouse ---------- */
 let current = null;

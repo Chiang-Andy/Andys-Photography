@@ -75,7 +75,7 @@ const chipsHTML = (tags, current, big) => tags.length
 function albumRows(withNew) {
   const rows = albumsSorted().map((a, i) => {
     const ps = albumPhotos(a.id), c = coverOf(a), cv = c ? thumb(c) : '';
-    return `<li><a class="arow" href="#a-${esc(a.id)}" data-cover="${cv}">${cv ? `<img class="th" src="${cv}" alt="" loading="lazy">` : '<span class="th"></span>'}<span class="n cap">${pad2(i + 1)}</span><span class="t">${esc(a.name)}</span><span class="c cap">${plural(ps.length)}</span><span class="y cap">${yearSpan(ps)}</span></a></li>`;
+    return `<li><a class="arow" href="#a-${esc(a.id)}" data-peek="album:${esc(a.id)}">${cv ? `<img class="th" src="${cv}" alt="" loading="lazy">` : '<span class="th"></span>'}<span class="n cap">${pad2(i + 1)}</span><span class="t">${esc(a.name)}</span><span class="c cap">${plural(ps.length)}</span><span class="y cap">${yearSpan(ps)}</span></a></li>`;
   }).join('');
   return rows + (withNew ? `<li><button class="arow" data-act="newAlbum"><span class="th"></span><span class="n cap">＋</span><span class="t">New album</span></button></li>` : '');
 }
@@ -84,7 +84,7 @@ function albumsHTML() {
   return `<div class="page"><div class="ghead"><h1>Albums</h1></div>
     ${S.albums.length || app.editor ? `<ol class="alist">${albumRows(app.editor)}</ol>` : '<p class="mu">No albums yet.</p>'}
     ${tags.length ? `<p class="cap mu sub">Browse by tag</p>${chipsHTML(tags)}${allTags().length > 14 ? ' <a class="tagb cap" href="#tags">All tags</a>' : ''}` : ''}
-  </div><img class="aprev" id="aprev" alt="">`;
+  </div>`;
 }
 
 /* ---------- tags page ---------- */

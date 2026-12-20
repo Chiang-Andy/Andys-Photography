@@ -12,7 +12,7 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/state.js` | The photo and album data, plus helpers that read it |
 | `js/views.js` | Builds each page: cover, reel, albums, years, tags, latest, about |
 | `js/reel.js` | The scrolling reel and the drifting cover photos |
-| `js/peek.js` | Photo previews when you hover a tag or year (or press and hold on a phone) |
+| `js/peek.js` | Photo previews when you hover a tag, album or year (or press and hold on a phone) |
 | `js/search.js` | The search screen (magnifying glass, or press / on a computer) |
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
@@ -49,7 +49,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 
 - **Index (home):** a cover with your name in huge type and photos drifting at different speeds as you scroll. Below it is the reel: every photo in random order, scrolling through the middle, with a numbered list on the sides and the current photo's title underneath. Tap the middle photo to open it.
 - **"+" menu:** the "+" at the top opens a full-screen menu with every section and your albums in big type.
-- **Albums:** your albums, plus tag buttons to browse by.
+- **Albums:** your albums, plus tag buttons to browse by. Hover an album (or press and hold on a phone) to preview a few of its photos, with the cover on top.
 - **Latest:** new albums, days you uploaded photos, and notes you write, newest first.
 - **Years:** every year you have photos from. Hover a year (or press and hold on a phone) to preview a few of its photos, and tap one to see them all in order.
 - **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
