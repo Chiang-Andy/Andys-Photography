@@ -13,7 +13,11 @@
    "place": "Cat & Koi Lounge, Las Vegas",
    "people": "Cat",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Cat",
+    "Animals",
+    "Cute"
+   ],
    "albums": [],
    "full": "photos/mxvfib72ck1xgq.jpg",
    "thumb": "photos/mxvfib72dnp9qh.jpg",
