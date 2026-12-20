@@ -71,10 +71,10 @@
    "title": "Andy's Photography",
    "tagline": "",
    "intro": "Life Through My Lens",
-   "about": "Hi, my name is Andy. I like taking pictures",
-   "instagram": "",
+   "about": "Hi, my name is Andy. I like taking pictures. I created this website to showcase my art. Inspired heavily on easy64films.com and serveral other photography websites.",
+   "instagram": "aro.chiang",
    "email": "",
-   "print": false,
+   "print": true,
    "giscus": {
     "repo": "",
     "repoId": "",
