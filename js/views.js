@@ -56,7 +56,7 @@ function layoutGrids(prefer) {
       if (!row.length) return;
       const full = sum * target + gap * (row.length - 1);
       html += `<div class="jr"${last && full < W ? ` style="max-width:${full}px"` : ''}>` + row.map(([p, i, r]) =>
-        `<button class="tile" data-i="${i}" style="flex-grow:${r};aspect-ratio:${r}" aria-label="${esc(titleOf(p, prefer))}"><img src="${thumb(p)}" alt="${esc(p.caption)}" loading="lazy" decoding="async">${isVid(p) ? '<span class="vb cap">▶ Video</span>' : ''}<span class="tc cap">${pad2(i + 1)} · ${esc(titleOf(p, prefer))}</span></button>`).join('') + '</div>';
+        `<button class="tile" data-i="${i}" style="flex-grow:${r};aspect-ratio:${r}" aria-label="${esc(titleOf(p, prefer))}"><img src="${thumb(p)}" alt="${esc(p.caption)}" loading="lazy" decoding="async">${isVid(p) ? '<span class="vb cap"><i class="tri" aria-hidden="true"></i>Video</span>' : ''}<span class="tc cap">${pad2(i + 1)} · ${esc(titleOf(p, prefer))}</span></button>`).join('') + '</div>';
       row = []; sum = 0;
     };
     app.current.forEach((p, i) => { const r = p.w && p.h ? p.w / p.h : 1.5; row.push([p, i, r]); sum += r; if ((W - gap * (row.length - 1)) / sum <= target) flush(false); });

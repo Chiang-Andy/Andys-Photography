@@ -92,7 +92,7 @@ function videoPoster(file) {
       if (done) return; done = true; URL.revokeObjectURL(url);
       const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
       const x = c.getContext('2d'); x.fillStyle = '#262624'; x.fillRect(0, 0, 1280, 720);
-      x.fillStyle = '#f0eee8'; x.font = '120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('▶', 640, 360);
+      x.fillStyle = '#f0eee8'; x.beginPath(); x.moveTo(600, 300); x.lineTo(690, 360); x.lineTo(600, 420); x.closePath(); x.fill();   // a drawn triangle, not the ▶ character (phones turn that into an emoji)
       c.toBlob(b => res({ b, w: 1280, h: 720 }), 'image/jpeg', .8);
     };
     setTimeout(fallback, 8000);

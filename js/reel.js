@@ -37,7 +37,7 @@ function setActive(i, force) {
   $('btT').innerHTML = letters(titleOf(p, reelPrefer));
   const meta = [p.place || albumName(p, reelPrefer), yearOf(p)].filter(Boolean).join(' / ');
   $('btS').textContent = meta;
-  $('mrow').innerHTML = `<span>▶ ${pad2(i + 1)} / ${pad2(app.current.length)}</span><span>${esc(meta)}</span>`;
+  $('mrow').innerHTML = `<span><i class="tri" aria-hidden="true"></i>${pad2(i + 1)} / ${pad2(app.current.length)}</span><span>${esc(meta)}</span>`;
   $('cnt').textContent = `${pad2(i + 1)} / ${pad2(app.current.length)}`;
 }
 
