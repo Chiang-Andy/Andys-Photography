@@ -32,6 +32,8 @@ function showViewer() {
   const s = site();
   const img = $('lbImg'), vid = $('lbVid'), file = src(p.full);
   $('lb').classList.toggle('print', !!s.print);
+  $('lbPrintWrap').hidden = !app.editor;
+  $('lbPrint').checked = !!s.print;
   img.hidden = isVid(p); vid.hidden = !isVid(p);
   if (isVid(p)) {
     if (vid.dataset.src !== file) { vid.dataset.src = file; vid.poster = src(p.thumb); vid.src = file; vid.play().catch(() => {}); }
@@ -129,6 +131,14 @@ field('lbTagsIn', 'tags', 'Tags', parseTags);
 for (const id of ['lbCapIn', 'lbPlace', 'lbPeople', 'lbTagsIn'])
   $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('lbDate').addEventListener('change', () => { const v = $('lbDate').value; if (v) save({ taken: fromDay(v) }, 'Date saved'); });
+
+// White print border switch: changes the site-wide setting (the same one as in Site).
+$('lbPrint').addEventListener('change', async () => {
+  if (!app.db) return;
+  const on = $('lbPrint').checked;
+  try { await app.db.doc('site/settings').set({ ...S.site, print: on }); toast(on ? 'Print border on' : 'Print border off'); }
+  catch { toast('Couldn’t save'); }
+});
 
 $('lbCover').onclick = async () => {
   const p = app.current[app.lbIndex]; if (!p || !viewPrefer) return;

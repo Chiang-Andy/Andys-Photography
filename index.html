@@ -9,6 +9,7 @@
     js/views.js     builds the HTML for each page (cover, reel, albums…)
     js/reel.js      the scrolling photo reel and cover parallax
     js/peek.js      photo previews when hovering (or holding) tags and years
+    js/search.js    the search screen (magnifying glass, or press /)
     js/menu.js      the full-screen "+" menu
     js/viewer.js    the full-screen photo view (captions, tags, comments)
     js/dupes.js     duplicate checks when uploading, and Site → Find duplicates
@@ -49,6 +50,7 @@
       <a class="roll" href="#years" data-r="years"><i><span data-t="Years">Years</span></i></a><span class="sl">/</span>
       <a class="roll" href="#about" data-r="about"><i><span data-t="About">About</span></i></a>
     </span>
+    <button class="sbtn" data-act="search" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg></button>
     <button class="plus cap" data-act="menu" aria-label="Open menu"><span class="show-sm">Menu</span><span class="pl" aria-hidden="true"></span></button>
   </nav>
 </header>
@@ -83,6 +85,15 @@
   <img class="aprev" id="mprev" alt="">
 </div>
 
+<!-- ========== Search (js/search.js) ========== -->
+<div class="search" id="search" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <button class="ib close" data-act="searchClose" aria-label="Close search">✕</button>
+  <div class="search-in">
+    <label class="sfield"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg><input id="sq" type="search" placeholder="Search photos, places, people, tags…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search"></label>
+    <div class="sres" id="sres" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- ========== Photo viewer ========== -->
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="ib close" id="lbClose" aria-label="Close">✕</button>
@@ -97,6 +108,8 @@
   </div>
   <aside class="side">
     <div class="cap mu" id="lbCount"></div>
+    <!-- owner only: same setting as Site → print border, applies to every photo -->
+    <label class="tick cap" id="lbPrintWrap" hidden><input type="checkbox" id="lbPrint"> White print border</label>
     <h2 id="lbTitle"></h2>
     <div class="stack cap" id="lbStack"></div>
     <div class="tags" id="lbTags"></div>
@@ -224,6 +237,7 @@
 <script src="js/views.js" defer></script>
 <script src="js/reel.js" defer></script>
 <script src="js/peek.js" defer></script>
+<script src="js/search.js" defer></script>
 <script src="js/menu.js" defer></script>
 <script src="js/viewer.js" defer></script>
 <script src="js/dupes.js" defer></script>

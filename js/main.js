@@ -18,8 +18,8 @@ let prefer = null;   // the album being viewed, if any
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
   if (['home', 'albums', 'latest', 'years', 'tags', 'about'].includes(h)) return { page: h };
-  const m = h.match(/^([aty])-(.+)$/);
-  if (m) return { page: { a: 'album', t: 'tag', y: 'year' }[m[1]], id: m[2] };
+  const m = h.match(/^([atys])-(.+)$/);
+  if (m) return { page: { a: 'album', t: 'tag', y: 'year', s: 'search' }[m[1]], id: m[2] };
   return { page: 'home' };
 }
 
@@ -70,6 +70,12 @@ function render(opt) {
       html = collection(t?.name || r.id, t ? plural(t.count) + ' across all albums' : '', tagPhotos(r.id), 'No photos have this tag.');
       break;
     }
+    case 'search': {
+      hl = 'Search';
+      const found = searchPhotos(r.id);
+      html = collection(`“${r.id}”`, `${plural(found.length)} found`, found, 'Nothing matches. Try fewer or different words.');
+      break;
+    }
     case 'year':
       hl = 'Through the years';
       html = collection(r.id, '', yearPhotos(r.id), 'No photos from this year.');
@@ -92,6 +98,12 @@ function render(opt) {
   if (mode === 'grid') layoutGrids(prefer);
   bottomBar(r, mode);
 
+  // Opened from a search result: show that photo straight away.
+  if (app.openAfter) {
+    const i = items.findIndex(p => p.id === app.openAfter); app.openAfter = null;
+    if (i >= 0) setTimeout(() => openViewer(i, prefer), 0);
+  }
+
   // Keep the viewer open on the same photo after a save.
   if (openId) {
     const i = items.findIndex(p => p.id === openId);
@@ -103,7 +115,7 @@ app.render = render;
 /** Buttons at the bottom right, and the counter at the bottom left. */
 function bottomBar(r, mode) {
   const b = [], btn = (act, label, solid) => `<button class="chip${solid ? '' : ' g'} cap" data-act="${act}">${label}</button>`;
-  const photoPage = ['home', 'album', 'tag', 'year'].includes(r.page);
+  const photoPage = ['home', 'album', 'tag', 'year', 'search'].includes(r.page);
   if (r.page === 'home' && S.photos.length > 1) b.push(btn('shuffle', '↻ Shuffle'));
   if (photoPage && app.current.length) b.push(btn('view', app.vmode === 'grid' ? 'Reel view' : 'Grid view'));
   if (app.editor && r.page === 'album' && albumById(r.id)) b.push(btn('editAlbum', 'Edit album'));
@@ -132,6 +144,9 @@ document.addEventListener('click', e => {
   if ($('bb').classList.contains('open') && !t.closest('#bbT')) setOptions(false);
   // Links inside the menu close it even when they point at the page you're already on.
   if (t.closest('#menu a[href^="#"]')) { closeMenu(); return; }
+  // A search result pointing at the page you're already on: close search and redraw.
+  const sl = t.closest('#sres a[href]');
+  if (sl && sl.getAttribute('href') === location.hash) { e.preventDefault(); closeSearch(); return render('top'); }
   const tile = t.closest('.tile'); if (tile) return openViewer(+tile.dataset.i, prefer);
   const fig = t.closest('.ri'); if (fig) { const i = +fig.dataset.i; return i === active ? openViewer(i, prefer) : goTo(i); }
   const li = t.closest('#lst li'); if (li) { const i = +li.dataset.i; return i === active ? openViewer(i, prefer) : goTo(i); }
@@ -144,6 +159,8 @@ document.addEventListener('click', e => {
     case 'bbToggle': return setOptions(!$('bb').classList.contains('open'));
     case 'menu': return openMenu(r.page);
     case 'menuClose': return closeMenu();
+    case 'search': closeMenu(); return openSearch();
+    case 'searchClose': return closeSearch();
     case 'shuffle': shuffle(); scrollTo(0, 0); return render('top');
     case 'view':
       app.vmode = app.vmode === 'grid' ? 'reel' : 'grid';
@@ -162,6 +179,7 @@ document.addEventListener('click', e => {
 addEventListener('hashchange', () => {
   setOptions(false);
   closeMenu();
+  closeSearch();
   closeViewer({ jump: false });
   scrollTo(0, 0);
   render('top');
@@ -171,7 +189,9 @@ addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Escape' && $('bb').classList.contains('open')) return setOptions(false);
   if (e.key === 'Escape' && menuOpen()) return closeMenu();
-  if (!$('lb').hidden || menuOpen() || document.body.dataset.mode !== 'reel') return;
+  if (e.key === 'Escape' && searchOpen()) return closeSearch();
+  if (e.key === '/' && !searchOpen() && $('lb').hidden) { e.preventDefault(); return openSearch(); }
+  if (!$('lb').hidden || menuOpen() || searchOpen() || document.body.dataset.mode !== 'reel') return;
   if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goTo(active + 1); }
   else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goTo(active - 1); }
   else if (e.key === 'Enter' && document.activeElement === document.body) openViewer(active, prefer);

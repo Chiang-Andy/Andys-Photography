@@ -13,6 +13,7 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/views.js` | Builds each page: cover, reel, albums, years, tags, latest, about |
 | `js/reel.js` | The scrolling reel and the drifting cover photos |
 | `js/peek.js` | Photo previews when you hover a tag or year (or press and hold on a phone) |
+| `js/search.js` | The search screen (magnifying glass, or press / on a computer) |
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
 | `js/dupes.js` | Duplicate checks when uploading, and **Site → Find duplicates** |
@@ -53,12 +54,14 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **Years:** every year you have photos from. Hover a year (or press and hold on a phone) to preview a few of its photos, and tap one to see them all in order.
 - **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
 - **About:** your About text in large type, with your Instagram and email if you add them.
+- **Search:** the magnifying glass at the top (or **/** on a computer) searches titles, places, people, tags, notes, albums, camera, year and month as you type. Every word has to match, so `disneyland 2024 night` narrows things down. Tap a photo to open it, or **See all** (or Enter) for the results as a reel.
 - **Grid view** (bottom right) switches any photo page between the reel and a tiled grid.
 
 ## Adding and editing (owner)
 
 - **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates and the camera name are read from the photo automatically when it has that data.
 - **Duplicates:** before uploading, the site checks each photo and video against what's already on your site. If one is the exact same file, or looks the same (for example a copy saved from a messaging app), it shows the two side by side and asks: **Skip it**, **Upload anyway**, or, when you're adding to an album, **Add the existing one to** that album, which adds no new copy. The same file picked twice in one upload is skipped automatically. To check photos already on your site, open **Site → Find duplicates…**.
+- **White print border:** when signed in, open any photo and tick or untick **White print border** at the top of the details. It changes the border for every photo (the same setting as in **Site**).
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
 - **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
 - **＋ Write a note** (on the Latest page) posts a short update. You can link it to an album.
