@@ -16,6 +16,7 @@
     js/owner.js     owner-only dialogs (albums, notes, site settings)
     js/upload.js    resizing and uploading photos and videos
     js/storage.js   saving everything to your GitHub repo
+    js/usage.js     the Storage screen (how much space photos, videos and the site use)
     js/main.js      starts the site, works out which page to show
   The scripts load in that order and share names, so a later file can use what an
   earlier one defines. Keep the order if you add a file.
@@ -202,6 +203,13 @@
   <div class="acts"><button class="chip" value="close">Done</button></div>
 </form></dialog>
 
+<!-- ☰ → Storage: how much space the site uses (js/usage.js) -->
+<dialog id="usageDlg"><form method="dialog" class="cap">
+  <h2>Storage</h2>
+  <div class="ubody" id="usageBody"></div>
+  <div class="acts"><button class="chip" value="close">Done</button></div>
+</form></dialog>
+
 <dialog id="pickDlg"><form method="dialog" class="cap">
   <h2>Albums for this photo</h2>
   <div class="checks" id="pickList"></div>
@@ -243,6 +251,7 @@
 <script src="js/owner.js" defer></script>
 <script src="js/upload.js" defer></script>
 <script src="js/storage.js" defer></script>
+<script src="js/usage.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>
 </html>

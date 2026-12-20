@@ -335,6 +335,25 @@ dialog.wide { width: min(860px, calc(100vw - 24px)); }
 .pair > .chip { justify-self: start; }
 @media (max-width: 560px) { .dupgrid { gap: 8px; } dialog form { padding: 20px; } }
 
+/* ---------- 8d. Storage (js/usage.js) ---------- */
+.ubody { display: grid; gap: 14px; }
+.ubig { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.unum { font-family: var(--serif); font-size: 52px; line-height: 1; }
+.ubar { display: flex; height: 10px; background: #2a2a28; overflow: hidden; }
+.ubar i { display: block; height: 100%; }
+.u-ph { background: var(--ink); } .u-vi { background: var(--acc); } .u-si { background: #6f8fa8; } .u-st { background: #5a5853; }
+.ulist, .ubiggest { list-style: none; margin: 0; padding: 0; display: grid; }
+.ulist li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ulist .dot { width: 10px; height: 10px; border-radius: 50%; }
+.ulist b, .ubiggest span { font-weight: 500; }
+.ulist small { display: block; text-transform: none; letter-spacing: 0; font-size: 12px; margin-top: 2px; }
+.usz { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ubtn { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.ubtn img { width: 44px; height: 44px; object-fit: cover; }
+.ubtn span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ubtn:hover span:nth-child(2) { text-decoration: underline; }
+.ubody .msg b { color: var(--ink); font-weight: 500; }
+
 /* ---------- 9. Dialogs, forms, toasts ---------- */
 dialog { border: 1px solid var(--line); border-radius: 0; padding: 0; background: #181818; color: var(--ink); width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
 dialog[open] { animation: pop .4s var(--ease); }

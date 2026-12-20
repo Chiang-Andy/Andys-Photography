@@ -225,4 +225,12 @@ async function loadOwner() {
   }
 }
 
+/** Every file in the repo with its size, for the Storage screen (owner only).
+    repoKB is GitHub's own total, which also counts deleted files kept in the repo's history. */
+async function repoFiles() {
+  if (!cfg) throw new Error('Sign in first');
+  const [tree, repo] = await Promise.all([gh('/git/trees/' + encodeURIComponent(cfg.branch) + '?recursive=1'), gh('')]);
+  return { files: tree.tree.filter(t => t.type === 'blob').map(t => ({ path: t.path, size: t.size || 0 })), truncated: !!tree.truncated, repoKB: repo.size || 0 };
+}
+
 const initStorage = () => (cfg ? loadOwner() : loadPublic());

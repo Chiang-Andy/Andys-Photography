@@ -120,7 +120,7 @@ function bottomBar(r, mode) {
   if (photoPage && app.current.length) b.push(btn('view', app.vmode === 'grid' ? 'Reel view' : 'Grid view'));
   if (app.editor && r.page === 'album' && albumById(r.id)) b.push(btn('editAlbum', 'Edit album'));
   if (app.editor && r.page === 'latest') b.push(btn('newNote', '＋ Write a note'));
-  if (app.editor) b.push(btn('site', 'Site'), btn('add', '＋ Add photos', true));
+  if (app.editor) b.push(btn('usage', 'Storage'), btn('site', 'Site'), btn('add', '＋ Add photos', true));
   else b.push(btn('connect', 'Owner'));
   // Listed bottom-up, so the first item sits right above the ☰ button and appears first.
   $('bbR').innerHTML = b.reverse().map((h, k) => h.replace('<button ', `<button style="--k:${b.length - 1 - k}" `)).join('');
@@ -169,6 +169,7 @@ document.addEventListener('click', e => {
     case 'add': return uploadDialog(null, r.page === 'album' ? r.id : null);
     case 'connect': closeMenu(); return connectDialog();
     case 'site': return siteDialog();
+    case 'usage': return usageDialog();
     case 'newAlbum': closeMenu(); return albumDialog();
     case 'editAlbum': return albumDialog(albumById(r.id));
     case 'newNote': return noteDialog();
