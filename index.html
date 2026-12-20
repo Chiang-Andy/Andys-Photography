@@ -11,6 +11,7 @@
     js/peek.js      photo previews when hovering (or holding) tags and years
     js/menu.js      the full-screen "+" menu
     js/viewer.js    the full-screen photo view (captions, tags, comments)
+    js/dupes.js     duplicate checks when uploading, and Site → Find duplicates
     js/owner.js     owner-only dialogs (albums, notes, site settings)
     js/upload.js    resizing and uploading photos and videos
     js/storage.js   saving everything to your GitHub repo
@@ -166,7 +167,27 @@
     <label class="f">Discussion category<input class="in" type="text" id="gCat" spellcheck="false" placeholder="Announcements"></label>
     <label class="f">Category ID<input class="in" type="text" id="gCatId" spellcheck="false" autocapitalize="off" placeholder="DIC_kwDO…"></label>
   </div></details>
-  <div class="acts"><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok">Save</button></div>
+  <div class="acts"><button class="chip g" value="scan" formnovalidate style="margin-right:auto">Find duplicates…</button><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<!-- Shown when a new photo or video is already on the site (js/dupes.js) -->
+<dialog id="dupDlg" class="wide"><form method="dialog" class="cap">
+  <h2>Already on your site?</h2>
+  <p class="msg" id="dupWhy"></p>
+  <div class="dupgrid">
+    <figure><div class="dmedia" id="dupOld"></div><figcaption id="dupOldCap"></figcaption></figure>
+    <figure><div class="dmedia" id="dupNew"></div><figcaption id="dupNewCap"></figcaption></figure>
+  </div>
+  <label class="tick" id="dupAllWrap"><input type="checkbox" id="dupAll"> Do the same for the other <span id="dupRest"></span></label>
+  <div class="acts"><button class="chip g" value="skip">Skip it</button><button class="chip g" value="album" id="dupAlbum">Add the existing one to the album</button><button class="chip" value="upload">Upload anyway</button></div>
+</form></dialog>
+
+<!-- Site → Find duplicates: possible duplicates already on the site, side by side -->
+<dialog id="scanDlg" class="wide"><form method="dialog" class="cap">
+  <h2>Find duplicates</h2>
+  <p class="msg" id="scanMsg"></p>
+  <div class="scanlist" id="scanList"></div>
+  <div class="acts"><button class="chip" value="close">Done</button></div>
 </form></dialog>
 
 <dialog id="pickDlg"><form method="dialog" class="cap">
@@ -205,6 +226,7 @@
 <script src="js/peek.js" defer></script>
 <script src="js/menu.js" defer></script>
 <script src="js/viewer.js" defer></script>
+<script src="js/dupes.js" defer></script>
 <script src="js/owner.js" defer></script>
 <script src="js/upload.js" defer></script>
 <script src="js/storage.js" defer></script>

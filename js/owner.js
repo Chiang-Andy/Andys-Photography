@@ -48,6 +48,7 @@ function siteDialog() {
   $('siteAbout').value = s.about; $('siteIg').value = s.instagram; $('siteEmail').value = s.email; $('sitePrint').checked = !!s.print;
   $('gRepo').value = g.repo || ''; $('gRepoId').value = g.repoId || ''; $('gCat').value = g.category || ''; $('gCatId').value = g.categoryId || '';
   openDialog('siteDlg', async v => {
+    if (v === 'scan') return scanDialog();
     if (v !== 'ok') return;
     await app.db.doc('site/settings').set({
       title: $('siteName').value.trim() || site().title,

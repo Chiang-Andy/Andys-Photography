@@ -93,7 +93,7 @@ function videoPoster(file) {
       const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
       const x = c.getContext('2d'); x.fillStyle = '#262624'; x.fillRect(0, 0, 1280, 720);
       x.fillStyle = '#f0eee8'; x.beginPath(); x.moveTo(600, 300); x.lineTo(690, 360); x.lineTo(600, 420); x.closePath(); x.fill();   // a drawn triangle, not the ▶ character (phones turn that into an emoji)
-      c.toBlob(b => res({ b, w: 1280, h: 720 }), 'image/jpeg', .8);
+      c.toBlob(b => res({ b, w: 1280, h: 720, ph: '', dur: v.duration || 0 }), 'image/jpeg', .8);
     };
     setTimeout(fallback, 8000);
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
@@ -106,7 +106,8 @@ function videoPoster(file) {
         const s = Math.min(1, 1000 / Math.max(w0, h0)), c = document.createElement('canvas');
         c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
         c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-        c.toBlob(b => { if (!b) return fallback(); done = true; URL.revokeObjectURL(url); res({ b, w: w0, h: h0 }); }, 'image/jpeg', .82);
+        const ph = lookCode(c);   // "looks like" code from this frame, for duplicate checks
+        c.toBlob(b => { if (!b) return fallback(); done = true; URL.revokeObjectURL(url); res({ b, w: w0, h: h0, ph, dur: v.duration || 0 }); }, 'image/jpeg', .82);
       } catch { fallback(); }
     };
   });
@@ -126,39 +127,92 @@ $('upForm').addEventListener('submit', async e => {
   }
   const tags = parseTags($('upTags').value);
   uploading = true; $('upGo').disabled = true; $('upCancel').disabled = true; $('upProg').hidden = false;
-  const files = [...pending]; let done = 0, failed = 0, tooBig = 0, q = 0;
   const bar = $('upProg').firstElementChild;
-  const tick = () => { bar.style.width = (done / files.length * 100) + '%'; $('upMsg').textContent = `Preparing ${Math.min(done + 1, files.length)} of ${files.length}…`; };
-  tick();
+  const progress = (n, total, label) => { bar.style.width = (n / Math.max(total, 1) * 100) + '%'; $('upMsg').textContent = `${label} ${Math.min(n + 1, total)} of ${total}…`; };
+  const files = [...pending];
+  let readFail = 0, upFail = 0, tooBig = 0, skipped = 0, sameBatch = 0, toAlbum = 0;
+
+  /* 1. Fingerprint the new files (and any older photos that don't have a fingerprint yet). */
+  $('upMsg').textContent = 'Checking for duplicates…';
+  await ensureCodes(S.photos);
+  const items = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i]; progress(i, files.length, 'Checking');
+    const video = f.type.startsWith('video/') || VID_RE.test(f.name);
+    try {
+      if (video && f.size > VMAX) { tooBig++; continue; }
+      const item = { file: f, video, sha: await fileSha(f) };
+      if (video) {
+        item.poster = await videoPoster(f);
+        item.ph = item.poster.ph; item.dur = item.poster.dur;
+        item.previewUrl = URL.createObjectURL(f); item.posterUrl = URL.createObjectURL(item.poster.b);
+        item.taken = f.lastModified;
+      } else {
+        item.exif = await readExif(f);
+        const img = await decode(f); item.ph = lookCode(img); img.close?.();
+        item.previewUrl = URL.createObjectURL(f);
+        item.taken = item.exif.taken || f.lastModified;
+      }
+      items.push(item);
+    } catch (err) { readFail++; console.warn('could not read', f.name, err); }
+  }
+
+  /* 2. Decide what to do with each one. The exact same file picked twice in this upload is
+        skipped without asking; anything matching a photo already on the site is asked about. */
+  const keep = [], seen = new Set();
+  let remember = null;   // "do the same for the rest"
+  const matches = items.map(it => (it.sha && seen.has(it.sha) ? 'batch' : (it.sha && seen.add(it.sha), findMatch(it, S.photos))));
+  let left = matches.filter(m => m && m !== 'batch').length;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], m = matches[i];
+    if (m === 'batch') { sameBatch++; continue; }
+    if (!m) { keep.push(it); continue; }
+    left--;
+    let choice = remember;
+    if (!choice) { const r = await askDuplicate(it, m, albumId, left); choice = r.choice; if (r.all) remember = choice; }
+    if (choice === 'upload') keep.push(it);
+    else if (choice === 'album' && albumId && !(m.photo.albums || []).includes(albumId)) {
+      await app.db.doc('photos/' + m.photo.id).update({ albums: [...(m.photo.albums || []), albumId] }); toAlbum++;
+    } else skipped++;
+  }
+
+  /* 3. Upload what's left. */
   const base = { caption: '', place: '', people: '', notes: '', tags, albums: albumId ? [albumId] : [] };
+  let done = 0, q = 0;
   const worker = async () => {
-    while (q < files.length) {
-      const f = files[q++];
+    while (q < keep.length) {
+      const it = keep[q++], f = it.file;
+      progress(done, keep.length, 'Uploading');
       try {
-        if (f.type.startsWith('video/') || VID_RE.test(f.name)) {
-          if (f.size > VMAX) { tooBig++; throw new Error('too big'); }
-          const pv = await videoPoster(f);
+        const prints = { sha: it.sha, ph: it.ph };
+        if (it.video) {
           const ext = (f.name.match(VID_RE)?.[1] || f.type.split('/')[1] || 'mp4').toLowerCase().replace('quicktime', 'mov');
-          const [A, B] = await Promise.all([app.assets.upload(f, ext), app.assets.upload(pv.b)]);
-          await app.db.doc('photos/' + newId()).set({ ...base, type: 'video', full: A.id, thumb: B.id, w: pv.w, h: pv.h, camera: '', taken: f.lastModified || Date.now(), added: Date.now() });
+          const [A, B] = await Promise.all([app.assets.upload(f, ext), app.assets.upload(it.poster.b)]);
+          await app.db.doc('photos/' + newId()).set({ ...base, ...prints, dur: it.dur, type: 'video', full: A.id, thumb: B.id, w: it.poster.w, h: it.poster.h, camera: '', taken: f.lastModified || Date.now(), added: Date.now() });
         } else {
-          const ex = await readExif(f);
           const img = await decode(f);
           const full = await toJpeg(img, 2400, .86), th = await toJpeg(img, 1000, .8);
           img.close?.();
           const [A, B] = await Promise.all([app.assets.upload(full.b), app.assets.upload(th.b)]);
-          await app.db.doc('photos/' + newId()).set({ ...base, full: A.id, thumb: B.id, w: full.w, h: full.h, camera: ex.camera, taken: ex.taken || f.lastModified || Date.now(), added: Date.now() });
+          await app.db.doc('photos/' + newId()).set({ ...base, ...prints, full: A.id, thumb: B.id, w: full.w, h: full.h, camera: it.exif.camera, taken: it.exif.taken || f.lastModified || Date.now(), added: Date.now() });
         }
-      } catch (err) { failed++; console.warn('upload failed', f.name, err); }
-      done++; tick();
+      } catch (err) { upFail++; console.warn('upload failed', f.name, err); }
+      done++;
     }
   };
   await Promise.all([worker(), worker()]);
+  items.forEach(it => { URL.revokeObjectURL(it.previewUrl); if (it.posterUrl) URL.revokeObjectURL(it.posterUrl); });
+
   uploading = false; $('upCancel').disabled = false;
   $('upDlg').close(); setPending([]);
-  toast(failed
-    ? `Added ${files.length - failed}. ${tooBig ? `${plural(tooBig, 'video')} over 50 MB. ` : ''}${failed - tooBig ? `${failed - tooBig} couldn’t be read.` : ''}`
-    : `Added ${plural(files.length, 'file')}. Saving to GitHub…`, 5000);
+  const parts = [
+    `Added ${plural(keep.length - upFail, 'file')}`,
+    skipped + sameBatch && `skipped ${plural(skipped + sameBatch, 'duplicate')}`,
+    toAlbum && `${plural(toAlbum, 'existing photo')} added to the album`,
+    tooBig && `${plural(tooBig, 'video')} over 50 MB`,
+    readFail + upFail && `${readFail + upFail} couldn’t be read`,
+  ].filter(Boolean);
+  toast(parts.join(' · ') + (keep.length || toAlbum ? '. Saving to GitHub…' : '.'), 6000);
   if (albumId && location.hash !== '#a-' + albumId) location.hash = 'a-' + albumId;
 });
 

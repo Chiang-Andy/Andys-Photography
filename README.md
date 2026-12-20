@@ -1,5 +1,4 @@
 # Andy's Photography
-https://chiang-andy.github.io/Andys-Photography/
 
 A photo and video portfolio that runs on GitHub Pages. You add photos from any device (phone or computer) right on the website. They're saved into this repository, and everyone who visits sees them.
 
@@ -16,6 +15,7 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/peek.js` | Photo previews when you hover a tag or year (or press and hold on a phone) |
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
+| `js/dupes.js` | Duplicate checks when uploading, and **Site → Find duplicates** |
 | `js/owner.js` | Owner-only dialogs: albums, notes, site settings |
 | `js/upload.js` | Resizing and uploading photos and videos |
 | `js/storage.js` | Saving everything to this GitHub repo |
@@ -58,6 +58,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 ## Adding and editing (owner)
 
 - **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates and the camera name are read from the photo automatically when it has that data.
+- **Duplicates:** before uploading, the site checks each photo and video against what's already on your site. If one is the exact same file, or looks the same (for example a copy saved from a messaging app), it shows the two side by side and asks: **Skip it**, **Upload anyway**, or, when you're adding to an album, **Add the existing one to** that album, which adds no new copy. The same file picked twice in one upload is skipped automatically. To check photos already on your site, open **Site → Find duplicates…**.
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
 - **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
 - **＋ Write a note** (on the Latest page) posts a short update. You can link it to an album.

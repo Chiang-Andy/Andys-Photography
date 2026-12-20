@@ -289,6 +289,20 @@ button.arow { width: 100%; background: none; border: 0; border-top: 1px solid va
 /* stop phones showing their own long-press menu on links that preview */
 [data-peek] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
+/* ---------- 8c. Duplicate dialogs (js/dupes.js) ---------- */
+dialog.wide { width: min(860px, calc(100vw - 24px)); }
+.dupgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dupgrid figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+.dmedia { aspect-ratio: 4 / 3; background: #111; display: grid; place-items: center; overflow: hidden; }
+.dmedia img, .dmedia video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.dupgrid figcaption { display: grid; gap: 3px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.dupgrid figcaption b { font-weight: 500; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.dupgrid figcaption .chip { justify-self: start; margin-top: 6px; }
+.scanlist { display: grid; gap: 22px; max-height: 60dvh; overflow-y: auto; }
+.pair { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.pair > .chip { justify-self: start; }
+@media (max-width: 560px) { .dupgrid { gap: 8px; } dialog form { padding: 20px; } }
+
 /* ---------- 9. Dialogs, forms, toasts ---------- */
 dialog { border: 1px solid var(--line); border-radius: 0; padding: 0; background: #181818; color: var(--ink); width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
 dialog[open] { animation: pop .4s var(--ease); }
