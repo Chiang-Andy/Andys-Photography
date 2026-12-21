@@ -415,7 +415,9 @@
    "h": 2400,
    "camera": "RICOH GR IV HDF",
    "taken": 1794304022000,
-   "added": 1797754224609
+   "added": 1797754224609,
+   "fav": true,
+   "favAt": 1797850352559
   },
   "mxvkg5ni91hrj2": {
    "caption": "My eyes are up here girl",
@@ -484,7 +486,9 @@
    "h": 2400,
    "camera": "RICOH GR IV HDF",
    "taken": 1794319560000,
-   "added": 1797754225170
+   "added": 1797754225170,
+   "fav": true,
+   "favAt": 1797850348776
   }
  },
  "posts": {},
