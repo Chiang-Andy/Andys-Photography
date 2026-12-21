@@ -28,10 +28,12 @@ function siteDialog() {
   $('siteName').value = s.title; $('siteTag').value = S.site.tagline || ''; $('siteIntro').value = s.intro;
   $('siteAbout').value = s.about; $('siteIg').value = s.instagram; $('siteEmail').value = s.email; $('sitePrint').checked = !!s.print;
   $('gRepo').value = g.repo || ''; $('gRepoId').value = g.repoId || ''; $('gCat').value = g.category || ''; $('gCatId').value = g.categoryId || '';
+  fillPreviewPicker();
   openDialog('siteDlg', async v => {
     if (v === 'scan') return scanDialog();
     if (v !== 'ok') return;
     await app.db.doc('site/settings').set({
+      ...S.site,   // keep anything not in this form (e.g. which photo the link preview uses)
       title: $('siteName').value.trim() || site().title,
       tagline: $('siteTag').value.trim(),
       intro: $('siteIntro').value.trim(),

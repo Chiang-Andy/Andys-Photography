@@ -104,6 +104,9 @@ function render(opt) {
   if (mode === 'grid') layoutGrids(prefer);
   bottomBar(r, mode);
 
+  // First time the owner is signed in with photos: make the link preview picture.
+  if (app.editor && S.loaded && !app.previewChecked) { app.previewChecked = true; setTimeout(previewIfMissing, 1500); }
+
   // Opened from a search result: show that photo straight away.
   if (app.openAfter) {
     const i = items.findIndex(p => p.id === app.openAfter); app.openAfter = null;

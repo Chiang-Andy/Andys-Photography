@@ -17,6 +17,7 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
 | `js/dupes.js` | Duplicate checks when uploading, and **Site → Find duplicates** |
+| `js/preview.js` | Makes `preview.jpg`, the picture shown when your link is shared (Discord, iMessage…) |
 | `js/owner.js` | Owner-only dialogs: albums and site settings |
 | `js/upload.js` | Resizing and uploading photos and videos |
 | `js/storage.js` | Saving everything to this GitHub repo |
@@ -24,6 +25,8 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/main.js` | Starts the site and decides which page to show |
 | `data/site.json` | Your albums, captions, tags, favorites and settings (the site writes this) |
 | `photos/` | Your uploaded photos and videos (the site writes these) |
+| `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` | The tab icon and the icon for an iPhone home screen |
+| `preview.jpg` | The link-preview picture (the site creates this; don't upload your own copy) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 The `js` files load in the order listed above (see the bottom of `index.html`), and each can use what the ones before it define. If you add a file, add its `<script>` line in the right place.
@@ -63,6 +66,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates and the camera name are read from the photo automatically when it has that data.
 - **Duplicates:** before uploading, the site checks each photo and video against what's already on your site. If one is the exact same file, or looks the same (for example a copy saved from a messaging app), it shows the two side by side and asks: **Skip it**, **Upload anyway**, or, when you're adding to an album, **Add the existing one to** that album, which adds no new copy. The same file picked twice in one upload is skipped automatically. To check photos already on your site, open **Site → Find duplicates…**.
 - **White print border:** when signed in, open any photo and tick or untick **White print border** at the top of the details. It changes the border for every photo (the same setting as in **Site**).
+- **Link preview:** when your link is shared in Discord, iMessage and similar apps, it shows a card with one of your photos, your site name and your intro line. The site makes it the first time you sign in (from your newest favorite). To change the photo, open **Site → Link preview**, pick one and tap **Make link preview**. Apps remember previews for a while, so a new one can take time to show up. If you rename the repo or use your own domain, update the two addresses in the `og:` lines near the top of `index.html`.
 - **Storage** (in the ☰ options) shows how much space your photos, videos and site files use out of about 1 GB, roughly how many more photos fit, and your biggest items.
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
 - **Favorite a photo:** open it and tap the star next to its title (or press **F** on a computer). The star fills in and the photo appears on the Favorites page. Tap again to remove it. Visitors see a filled star on your favorites but can't change it.

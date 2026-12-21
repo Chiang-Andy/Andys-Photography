@@ -107,7 +107,8 @@ async function flush() {
       const tree = [...files, { path: MPATH, mode: '100644', type: 'blob', content: JSON.stringify(man, null, 1) },
         ...[...myDel].map(path => ({ path, mode: '100644', type: 'blob', sha: null }))];
       const nt = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
-      const msg = myFiles.size ? `Add ${Math.ceil(myFiles.size / 2)} photo${myFiles.size > 2 ? 's' : ''}` : myDel.size ? 'Delete photos' : 'Update site';
+      const nPhoto = [...myFiles.keys()].filter(p => p.startsWith('photos/')).length;
+      const msg = nPhoto ? `Add ${Math.ceil(nPhoto / 2)} photo${nPhoto > 2 ? 's' : ''}` : myFiles.has('preview.jpg') ? 'Update link preview' : myDel.size ? 'Delete photos' : 'Update site';
       const nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: nt.sha, parents: [sha] }) });
       try { await gh('/git/refs/heads/' + encodeURIComponent(cfg.branch), { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) }); }
       catch (e) { if (e.status === 422 && attempt < 3) continue; throw e; }   // someone else saved first: try again
@@ -149,6 +150,8 @@ const assets = {
     return { id: path };
   },
   delete: async path => { if (pendFiles.delete(path)) return; if (FILE_RE.test(path)) { pendDel.add(path); schedule(); } },
+  /** Save a file at a fixed spot (only the link preview image, preview.jpg). */
+  put: async (path, blob) => { if (path !== 'preview.jpg') throw new Error('not allowed'); pendFiles.set(path, blob); schedule(); },
 };
 
 /* ---------- sign-in ---------- */

@@ -13,6 +13,7 @@
     js/menu.js      the full-screen "+" menu
     js/viewer.js    the full-screen photo view (captions, tags, comments)
     js/dupes.js     duplicate checks when uploading, and Site → Find duplicates
+    js/preview.js   the link-preview picture (preview.jpg) shown when your link is shared
     js/owner.js     owner-only dialogs (albums, notes, site settings)
     js/upload.js    resizing and uploading photos and videos
     js/storage.js   saving everything to your GitHub repo
@@ -29,6 +30,23 @@
 <title>Andy's Photography</title>
 <meta name="description" content="Life Through My Lens">
 <meta name="theme-color" content="#1d1d1d">
+<!-- Tab and home-screen icons -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Link previews (Discord, iMessage, etc.). These apps only read these lines, so they're written out
+     here. preview.jpg is made by the site (Site → Link preview). If you rename the repo or use your own
+     domain, change the two addresses below to match. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Andy's Photography">
+<meta property="og:title" content="Andy's Photography">
+<meta property="og:description" content="Life Through My Lens">
+<meta property="og:url" content="https://chiang-andy.github.io/Andys-Photography/">
+<meta property="og:image" content="https://chiang-andy.github.io/Andys-Photography/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Andy's Photography">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -168,6 +186,12 @@
   <label class="f">Instagram username<input class="in" type="text" id="siteIg" maxlength="60" placeholder="andyshoots" autocapitalize="off" spellcheck="false"></label>
   <label class="f">Email to show on About<input class="in" type="text" id="siteEmail" maxlength="120" autocapitalize="off" spellcheck="false"></label>
   <label class="tick"><input type="checkbox" id="sitePrint"> Show opened photos in a white print border</label>
+  <details id="pvDet"><summary>Link preview (what shows when you share your link)</summary><div>
+    <img class="pvimg" id="pvImg" alt="Link preview">
+    <p class="msg" id="pvMsg"></p>
+    <label class="f">Photo<select class="in" id="pvPick"></select></label>
+    <button type="button" class="chip g" id="pvGo" style="justify-self:start">Make link preview</button>
+  </div></details>
   <details><summary>Comments (optional, uses giscus)</summary><div>
     <p class="msg">Visitors sign in with GitHub to comment. Comments are saved as Discussions in your repo. See the README for the four values to paste here. Leave them empty to keep comments off.</p>
     <label class="f">Repository (username/repo)<input class="in" type="text" id="gRepo" spellcheck="false" autocapitalize="off"></label>
@@ -243,6 +267,7 @@
 <script src="js/menu.js" defer></script>
 <script src="js/viewer.js" defer></script>
 <script src="js/dupes.js" defer></script>
+<script src="js/preview.js" defer></script>
 <script src="js/owner.js" defer></script>
 <script src="js/upload.js" defer></script>
 <script src="js/storage.js" defer></script>
