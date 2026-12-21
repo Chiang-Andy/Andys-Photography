@@ -245,7 +245,9 @@
    "h": 2400,
    "camera": "RICOH GR IV HDF",
    "taken": 1794394220000,
-   "added": 1797753859314
+   "added": 1797753859314,
+   "fav": true,
+   "favAt": 1797850318317
   },
   "mxvk8bsinlb0jd": {
    "caption": "The Thinker",
@@ -333,7 +335,9 @@
    "h": 1600,
    "camera": "RICOH GR IV HDF",
    "taken": 1794398086000,
-   "added": 1797754224051
+   "added": 1797754224051,
+   "fav": true,
+   "favAt": 1797850315785
   },
   "mxvkg58cmwedsn": {
    "caption": "Jungle Ride",
@@ -478,7 +482,7 @@
    "about": "Hi, my name is Andy.\nI like taking pictures, so I created this website to showcase my art!\n\nInspired heavily by easy64films.com and several other photography websites.",
    "instagram": "aro.chiang",
    "email": "",
-   "print": true,
+   "print": false,
    "giscus": {
     "repo": "Chiang-Andy/Andys-Photography",
     "repoId": "R_kgDOWaVcfQ",
