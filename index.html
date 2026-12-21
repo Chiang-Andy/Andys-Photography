@@ -12,6 +12,9 @@
     js/search.js    the search screen (magnifying glass, or press /)
     js/menu.js      the full-screen "+" menu
     js/viewer.js    the full-screen photo view (captions, tags, comments)
+    js/slideshow.js the full-screen slideshow (☰ → Slideshow)
+    js/select.js    Select mode: edit many photos at once (owner)
+    js/places.js    the Map page and pages for each place
     js/dupes.js     duplicate checks when uploading, and Site → Find duplicates
     js/preview.js   the link-preview picture (preview.jpg) shown when your link is shared
     js/owner.js     owner-only dialogs (albums, notes, site settings)
@@ -67,6 +70,7 @@
       <a class="roll" href="#home" data-r="home"><i><span data-t="Index">Index</span></i></a><span class="sl">/</span>
       <a class="roll" href="#favorites" data-r="favorites"><i><span data-t="Favorites">Favorites</span></i></a><span class="sl">/</span>
       <a class="roll" href="#years" data-r="years"><i><span data-t="Years">Years</span></i></a><span class="sl">/</span>
+      <a class="roll" href="#map" data-r="map"><i><span data-t="Map">Map</span></i></a><span class="sl">/</span>
       <a class="roll" href="#about" data-r="about"><i><span data-t="About">About</span></i></a>
     </span>
     <button class="sbtn" data-act="search" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg></button>
@@ -153,7 +157,47 @@
   </aside>
 </div>
 
+<!-- ========== Slideshow (js/slideshow.js) ========== -->
+<div class="ss" id="ss" hidden role="dialog" aria-modal="true" aria-label="Slideshow">
+  <div class="ss-stage" id="ssStage"><div class="ss-layer" id="ssA"></div><div class="ss-layer" id="ssB"></div></div>
+  <div class="ss-cap"><div class="cap mu" id="ssCount"></div><h2 id="ssTitle"></h2><p class="cap" id="ssMeta"></p></div>
+  <div class="ss-ctl">
+    <button class="ib" id="ssPrev" aria-label="Previous photo">←</button>
+    <button class="ib" id="ssPlay" aria-label="Pause"></button>
+    <button class="ib" id="ssNext" aria-label="Next photo">→</button>
+    <button class="ib" id="ssClose" aria-label="End slideshow">✕</button>
+  </div>
+  <div class="ss-bar"><i id="ssProg"></i></div>
+</div>
+
+<!-- ========== Select mode bar (js/select.js) ========== -->
+<div class="selbar" id="selbar" hidden>
+  <span class="cap" id="selCount"></span>
+  <div class="selacts">
+    <button class="chip g cap" data-sel="all">Select all</button>
+    <button class="chip g cap" data-sel="fav">Favorite</button>
+    <button class="chip g cap" data-sel="tags">Tags…</button>
+    <button class="chip g cap" data-sel="album">Album…</button>
+    <button class="chip g cap danger" data-sel="del">Delete</button>
+    <button class="chip cap" data-sel="done">Done</button>
+  </div>
+</div>
+
 <!-- ========== Owner dialogs ========== -->
+<dialog id="btDlg"><form method="dialog" class="cap">
+  <h2 id="btTitle">Tags</h2>
+  <label class="f">Add tags, separated by commas<input class="in" type="text" id="btAdd" placeholder="Family, Night" autocapitalize="words"></label>
+  <div class="checks" id="btHave"></div>
+  <div class="acts"><button class="chip g" value="cancel">Cancel</button><button class="chip" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="baDlg"><form method="dialog" class="cap">
+  <h2 id="baTitle">Album</h2>
+  <label class="f">Add them to<select class="in" id="baPick"></select></label>
+  <label class="f" id="baNewWrap" hidden>New album name<input class="in" type="text" id="baNew" placeholder="Beach day"></label>
+  <div class="acts"><button class="chip g danger" value="remove" id="baRemove" style="margin-right:auto" formnovalidate hidden>Remove</button><button class="chip g" value="cancel">Cancel</button><button class="chip" value="add">Add</button></div>
+</form></dialog>
+
 <dialog id="upDlg"><form method="dialog" id="upForm" class="cap">
   <h2>Add photos</h2>
   <label class="drop" id="upDrop">
@@ -266,6 +310,9 @@
 <script src="js/search.js" defer></script>
 <script src="js/menu.js" defer></script>
 <script src="js/viewer.js" defer></script>
+<script src="js/slideshow.js" defer></script>
+<script src="js/select.js" defer></script>
+<script src="js/places.js" defer></script>
 <script src="js/dupes.js" defer></script>
 <script src="js/preview.js" defer></script>
 <script src="js/owner.js" defer></script>

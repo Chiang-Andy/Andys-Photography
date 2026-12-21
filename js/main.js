@@ -6,6 +6,7 @@
      #tags     every tag               #t-<tag>   photos with that tag
      #years    list of years           #y-<year>  photos from that year
      #favorites  photos you've starred
+     #map      a map of the places you've photographed   #pl-<place>  photos from one place
      #about    about you */
 
 const VIEW_KEY = 'photo-site-view';
@@ -18,7 +19,8 @@ let prefer = null;   // the album being viewed, if any
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
   if (h === 'latest') return { page: 'favorites' };   // the old Latest page
-  if (['home', 'albums', 'favorites', 'years', 'tags', 'about'].includes(h)) return { page: h };
+  if (['home', 'albums', 'favorites', 'years', 'tags', 'about', 'map'].includes(h)) return { page: h };
+  if (h.startsWith('pl-')) return { page: 'place', id: h.slice(3) };
   const m = h.match(/^([atys])-(.+)$/);
   if (m) return { page: { a: 'album', t: 'tag', y: 'year', s: 'search' }[m[1]], id: m[2] };
   return { page: 'home' };
@@ -34,7 +36,7 @@ function render(opt) {
   // Skip redrawing if nothing that matters has changed.
   const sig = JSON.stringify([r, app.vmode, app.editor, S.loaded, S.site, S.albums, S.posts,
     S.photos.map(p => [p.id, p.caption, p.albums, p.taken, p.tags, p.place, p.people, p.notes, p.fav])]);
-  if (sig === lastSig && !opt) return;
+  if (sig === lastSig && !opt) { if (r.page === 'map') redrawMap(false); return; }
   const openId = app.lbIndex >= 0 ? app.current[app.lbIndex]?.id : null;
   lastSig = sig;
 
@@ -77,6 +79,12 @@ function render(opt) {
       html = collection(`“${r.id}”`, `${plural(found.length)} found`, found, 'Nothing matches. Try fewer or different words.');
       break;
     }
+    case 'map': title = 'Map'; html = mapHTML(); break;
+    case 'place': {
+      hl = 'Place';
+      html = collection(placeName(r.id), '', placePhotos(r.id), 'No photos from this place.');
+      break;
+    }
     case 'favorites': {
       const favs = favPhotos();
       html = collection('Favorites', favs.length ? `Personal picks · ${plural(favs.length)}` : '', favs,
@@ -101,7 +109,8 @@ function render(opt) {
   document.documentElement.classList.toggle('snap', mode === 'reel');
   $('ov').hidden = mode !== 'reel';
   if (mode === 'reel') { $('lst').innerHTML = listHTML(items, prefer); startReel(prefer, opt === 'top'); }
-  if (mode === 'grid') layoutGrids(prefer);
+  if (mode === 'grid') { layoutGrids(prefer); refreshSelect(); }
+  if (r.page === 'map') startMap();
   bottomBar(r, mode);
 
   // First time the owner is signed in with photos: make the link preview picture.
@@ -124,9 +133,11 @@ app.render = render;
 /** Buttons at the bottom right, and the counter at the bottom left. */
 function bottomBar(r, mode) {
   const b = [], btn = (act, label, solid) => `<button class="chip${solid ? '' : ' g'} cap" data-act="${act}">${label}</button>`;
-  const photoPage = ['home', 'album', 'tag', 'year', 'search', 'favorites'].includes(r.page);
+  const photoPage = ['home', 'album', 'tag', 'year', 'search', 'favorites', 'place'].includes(r.page);
   if (r.page === 'home' && S.photos.length > 1) b.push(btn('shuffle', '↻ Shuffle'));
+  if (photoPage && app.current.length > 1) b.push(btn('slideshow', '<i class="tri" aria-hidden="true"></i>Slideshow'));
   if (photoPage && app.current.length) b.push(btn('view', app.vmode === 'grid' ? 'Reel view' : 'Grid view'));
+  if (app.editor && photoPage && app.current.length) b.push(btn('select', 'Select'));
   if (app.editor && r.page === 'album' && albumById(r.id)) b.push(btn('editAlbum', 'Edit album'));
   if (app.editor) b.push(btn('usage', 'Storage'), btn('site', 'Site'), btn('add', '＋ Add photos', true));
   else b.push(btn('connect', 'Owner'));
@@ -155,7 +166,8 @@ document.addEventListener('click', e => {
   // A search result pointing at the page you're already on: close search and redraw.
   const sl = t.closest('#sres a[href]');
   if (sl && sl.getAttribute('href') === location.hash) { e.preventDefault(); closeSearch(); return render('top'); }
-  const tile = t.closest('.tile'); if (tile) return openViewer(+tile.dataset.i, prefer);
+  const tile = t.closest('.tile');
+  if (tile) return app.selecting ? toggleSelect(tile.dataset.id) : openViewer(+tile.dataset.i, prefer);
   const fig = t.closest('.ri'); if (fig) { const i = +fig.dataset.i; return i === active ? openViewer(i, prefer) : goTo(i); }
   const li = t.closest('#lst li'); if (li) { const i = +li.dataset.i; return i === active ? openViewer(i, prefer) : goTo(i); }
   if (t.closest('#bt')) return openViewer(active, prefer);
@@ -177,6 +189,8 @@ document.addEventListener('click', e => {
     case 'connect': closeMenu(); return connectDialog();
     case 'site': return siteDialog();
     case 'usage': return usageDialog();
+    case 'select': return startSelect();
+    case 'slideshow': return startSlideshow(app.current, document.body.dataset.mode === 'reel' ? Math.max(active, 0) : 0, prefer);
     case 'newAlbum': closeMenu(); return albumDialog();
     case 'editAlbum': return albumDialog(albumById(r.id));
   }
@@ -184,6 +198,9 @@ document.addEventListener('click', e => {
 
 addEventListener('hashchange', () => {
   setOptions(false);
+  stopSlideshow();
+  stopSelect(false);
+  stopMap();
   closeMenu();
   closeSearch();
   closeViewer({ jump: false });
@@ -196,8 +213,9 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('bb').classList.contains('open')) return setOptions(false);
   if (e.key === 'Escape' && menuOpen()) return closeMenu();
   if (e.key === 'Escape' && searchOpen()) return closeSearch();
+  if (slideshowOn()) return;
   if (e.key === '/' && !searchOpen() && $('lb').hidden) { e.preventDefault(); return openSearch(); }
-  if (!$('lb').hidden || menuOpen() || searchOpen() || document.body.dataset.mode !== 'reel') return;
+  if (!$('lb').hidden || menuOpen() || searchOpen() || slideshowOn() || document.body.dataset.mode !== 'reel') return;
   if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goTo(active + 1); }
   else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goTo(active - 1); }
   else if (e.key === 'Enter' && document.activeElement === document.body) openViewer(active, prefer);

@@ -3,7 +3,7 @@
    S holds what's saved in data/site.json; app holds what's on screen right now. */
 
 /** Saved data, filled in by storage.js. */
-const S = { albums: [], photos: [], posts: [], site: {}, loaded: false };
+const S = { albums: [], photos: [], posts: [], places: [], site: {}, loaded: false };
 
 /** Live state of the page. */
 const app = {
@@ -13,6 +13,8 @@ const app = {
   current: [],          // the photos on screen, in order
   lbIndex: -1,          // which photo is open in the viewer (-1 = closed)
   vmode: 'reel',        // 'reel' or 'grid'
+  selecting: false,     // Select mode is on (owner)
+  selected: new Set(),  // ids of the photos picked in Select mode
   render: () => {},     // set by main.js
 };
 

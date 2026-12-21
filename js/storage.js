@@ -14,8 +14,9 @@ const NO_WRITE = 'This token can sign in but can’t save. On GitHub, edit the t
 let cfg = null;
 try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch {}
 
-/* The data file holds one object per kind: albums, photos, posts (notes) and site (settings). */
-const empty = () => ({ albums: {}, photos: {}, posts: {}, site: {} });
+/* The data file holds one object per kind: albums, photos, posts (old notes), places (map spots)
+   and site (settings). */
+const empty = () => ({ albums: {}, photos: {}, posts: {}, places: {}, site: {} });
 const norm = m => ({ ...empty(), ...(m || {}) });
 let M = empty();      // what GitHub has
 let view = empty();   // what GitHub has plus changes not saved yet
@@ -73,7 +74,7 @@ function apply(man, o) {
 /** Copy the data into S and redraw the page. */
 function publish() {
   const list = c => Object.entries(c || {}).map(([id, d]) => ({ id, ...d }));
-  S.albums = list(view.albums); S.photos = list(view.photos); S.posts = list(view.posts);
+  S.albums = list(view.albums); S.photos = list(view.photos); S.posts = list(view.posts); S.places = list(view.places);
   S.site = view.site?.settings || {}; S.loaded = true;
   app.render();
 }

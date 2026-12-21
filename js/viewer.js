@@ -27,6 +27,13 @@ function closeViewer({ jump = true } = {}) {
 function stopVideo() { const v = $('lbVid'); v.pause(); v.removeAttribute('src'); v.dataset.src = ''; v.load(); }
 
 /** Draw the open photo. Also called after data changes, to refresh it. */
+/** "f/2.8 · 1/250s · ISO 400 · 26mm (35mm equiv.)" from what the photo recorded. */
+function settingsLine(p) {
+  const s = p.settings || {};
+  const mm = s.mm ? `${s.mm}mm${s.mm35 && Math.abs(s.mm35 - s.mm) > 2 ? ` (${s.mm35}mm equiv.)` : ''}` : '';
+  return [s.f && `f/${s.f}`, s.s && `${s.s}s`, s.iso && `ISO ${s.iso}`, mm].filter(Boolean).join(' · ');
+}
+
 function showViewer() {
   const p = app.current[app.lbIndex]; if (!p) return closeViewer();
   const s = site();
@@ -58,10 +65,12 @@ function showViewer() {
   // Stacked caption, like Ross Halfin's: place, people, date, camera, albums.
   const albums = (p.albums || []).map(albumById).filter(Boolean);
   $('lbStack').innerHTML = [
-    p.place && `<span>${esc(p.place)}</span>`,
+    p.place && `<a href="#pl-${esc(encodeURIComponent(slug(p.place.trim())))}">${esc(p.place)}</a>`,
     p.people && `<span>With ${esc(p.people)}</span>`,
     p.taken && `<span class="mu">${fmtDate(p.taken)}</span>`,
     p.camera && `<span class="mu">${esc(p.camera)}</span>`,
+    settingsLine(p) && `<span class="mu">${esc(settingsLine(p))}</span>`,
+    p.settings?.lens && `<span class="mu">${esc(p.settings.lens)}</span>`,
     albums.length && `<span>${albums.map(a => `<a href="#a-${esc(a.id)}">${esc(a.name)}</a>`).join(' · ')}</span>`,
   ].filter(Boolean).join('');
   $('lbTags').innerHTML = (p.tags || []).map(t => `<a class="tagb cap" href="#t-${esc(slug(t))}" data-peek="tag:${esc(slug(t))}">${esc(t)}</a>`).join('');

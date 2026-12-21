@@ -15,7 +15,10 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `js/peek.js` | Photo previews when you hover a tag, album or year (or press and hold on a phone) |
 | `js/search.js` | The search screen (magnifying glass, or press / on a computer) |
 | `js/menu.js` | The full-screen "+" menu |
-| `js/viewer.js` | The full-screen photo view with captions, tags and comments |
+| `js/viewer.js` | The full-screen photo view with captions, camera settings, tags and comments |
+| `js/slideshow.js` | Full-screen slideshow |
+| `js/select.js` | Select mode: favorite, tag, file or delete many photos at once |
+| `js/places.js` | The Map page: pins for every place your photos were taken |
 | `js/dupes.js` | Duplicate checks when uploading, and **Site → Find duplicates** |
 | `js/preview.js` | Makes `preview.jpg`, the picture shown when your link is shared (Discord, iMessage…) |
 | `js/owner.js` | Owner-only dialogs: albums and site settings |
@@ -59,17 +62,21 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
 - **About:** your About text in large type, with your Instagram and email if you add them.
 - **Search:** the magnifying glass at the top (or **/** on a computer) searches titles, places, people, tags, notes, albums, camera, year and month as you type. Every word has to match, so `disneyland 2024 night` narrows things down. Tap a photo to open it, or **See all** (or Enter) for the results as a reel.
+- **Map:** a pin for every place in your photos, with how many photos are there. Tap a pin (or a name in the list) to see a few of them, and **See all** to scroll through every photo from that place. Map data © OpenStreetMap contributors, © CARTO.
+- **Slideshow** (in the ☰ options on any photo page) plays the photos full screen, starting from the one you're on. Space pauses, the arrows skip, Esc closes; on a phone, swipe. Videos play through (up to 30 seconds) before moving on.
 - **Grid view** (bottom right) switches any photo page between the reel and a tiled grid.
 
 ## Adding and editing (owner)
 
-- **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates and the camera name are read from the photo automatically when it has that data.
+- **＋ Add photos:** pick photos or videos, choose an album (or make a new one) and optional tags for all of them. Dates, the camera name and its settings (aperture, shutter speed, ISO, focal length and lens) are read from the photo automatically when it has that data.
 - **Duplicates:** before uploading, the site checks each photo and video against what's already on your site. If one is the exact same file, or looks the same (for example a copy saved from a messaging app), it shows the two side by side and asks: **Skip it**, **Upload anyway**, or, when you're adding to an album, **Add the existing one to** that album, which adds no new copy. The same file picked twice in one upload is skipped automatically. To check photos already on your site, open **Site → Find duplicates…**.
 - **White print border:** when signed in, open any photo and tick or untick **White print border** at the top of the details. It changes the border for every photo (the same setting as in **Site**).
 - **Link preview:** when your link is shared in Discord, iMessage and similar apps, it shows a card with one of your photos, your site name and your intro line. The site makes it the first time you sign in (from your newest favorite). To change the photo, open **Site → Link preview**, pick one and tap **Make link preview**. Apps remember previews for a while, so a new one can take time to show up. If you rename the repo or use your own domain, update the two addresses in the `og:` lines near the top of `index.html`.
 - **Storage** (in the ☰ options) shows how much space your photos, videos and site files use out of about 1 GB, roughly how many more photos fit, and your biggest items.
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
 - **Favorite a photo:** open it and tap the star next to its title (or press **F** on a computer). The star fills in and the photo appears on the Favorites page. Tap again to remove it. Visitors see a filled star on your favorites but can't change it.
+- **Select** (in the ☰ options) switches to the grid so you can tap several photos, then **Favorite**, **Tags…** (add or remove), **Album…** (add to one, make a new one, or take them out of the album you're in) or **Delete** them all at once. **Done** or Esc goes back.
+- **Map places:** the first time you open the Map, the site looks up each place name once and saves where it is, so visitors' maps load instantly. If a pin is in the wrong spot, drag it where it belongs. Places it couldn't find are listed under the map; rename them in the photo (for example `Santa Monica Pier, CA`) or tap **Try again**.
 - **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
 - **Site** changes your site name, tagline, cover intro line, About text, Instagram, email, the white print border around opened photos, and comments.
 - Wait for the top right to say *Saved ✓* before you close the page.

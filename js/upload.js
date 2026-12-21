@@ -37,9 +37,10 @@ $('upFiles').onchange = e => setPending(e.target.files);
 $('upDrop').addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); setPending(e.dataTransfer.files); });
 $('upDlg').addEventListener('cancel', e => { if (uploading) e.preventDefault(); });
 
-/* ---------- reading EXIF (date taken + camera) from a JPEG ---------- */
+/* ---------- reading EXIF from a JPEG: date taken, camera, and camera settings ----------
+   settings = { f: 2.8, s: '1/250', iso: 400, mm: 26, mm35: 35, lens: '…' } (only what the photo has) */
 async function readExif(file) {
-  const out = { taken: 0, camera: '' };
+  const out = { taken: 0, camera: '', settings: {} };
   try {
     const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
     if (v.getUint16(0) !== 0xFFD8) return out;   // not a JPEG
@@ -57,6 +58,19 @@ async function readExif(file) {
         out.camera = model.toLowerCase().startsWith(make.toLowerCase().split(' ')[0]) ? model : [make, model].filter(Boolean).join(' ');
         const sub = find(ifd0, 0x8769);
         const dt = (sub && (find(g32(sub + 8), 0x9003) || find(g32(sub + 8), 0x9004))) || find(ifd0, 0x0132);
+        if (sub) {
+          const ex = g32(sub + 8);
+          const rat = e => { if (!e) return 0; const off = t + g32(e + 8), num = g32(off), den = g32(off + 4); return den ? num / den : 0; };
+          const short = e => (e ? g16(e + 8) : 0);
+          const st = out.settings;
+          const f = rat(find(ex, 0x829D)); if (f) st.f = Math.round(f * 10) / 10;                       // aperture
+          const sec = rat(find(ex, 0x829A));                                                          // shutter speed
+          if (sec) st.s = sec < 1 ? '1/' + Math.round(1 / sec) : String(Math.round(sec * 10) / 10);
+          const iso = short(find(ex, 0x8827)); if (iso) st.iso = iso;                                 // ISO
+          const mm = rat(find(ex, 0x920A)); if (mm) st.mm = Math.round(mm);                           // focal length
+          const mm35 = short(find(ex, 0xA405)); if (mm35) st.mm35 = mm35;                             // 35mm equivalent
+          const lens = str(find(ex, 0xA434)); if (lens) st.lens = lens.slice(0, 80);                  // lens name
+        }
         const x = str(dt).match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
         if (x) out.taken = new Date(+x[1], x[2] - 1, +x[3], +x[4], +x[5], +x[6]).getTime();
         return out;
@@ -194,7 +208,7 @@ $('upForm').addEventListener('submit', async e => {
           const full = await toJpeg(img, 2400, .86), th = await toJpeg(img, 1000, .8);
           img.close?.();
           const [A, B] = await Promise.all([app.assets.upload(full.b), app.assets.upload(th.b)]);
-          await app.db.doc('photos/' + newId()).set({ ...base, ...prints, full: A.id, thumb: B.id, w: full.w, h: full.h, camera: it.exif.camera, taken: it.exif.taken || f.lastModified || Date.now(), added: Date.now() });
+          await app.db.doc('photos/' + newId()).set({ ...base, ...prints, full: A.id, thumb: B.id, w: full.w, h: full.h, camera: it.exif.camera, settings: it.exif.settings, taken: it.exif.taken || f.lastModified || Date.now(), added: Date.now() });
         }
       } catch (err) { upFail++; console.warn('upload failed', f.name, err); }
       done++;
