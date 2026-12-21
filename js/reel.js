@@ -33,7 +33,6 @@ function setActive(i, force) {
     li.style.setProperty('--o', a === 0 ? 1 : Math.max(0, .5 - a * .06));
     li.classList.toggle('on', a === 0); li.classList.toggle('far', a > 8);
   });
-  pin();
   const p = app.current[i]; if (!p) return;
   $('btT').innerHTML = letters(titleOf(p, reelPrefer));
   const meta = [p.place || albumName(p, reelPrefer), yearOf(p)].filter(Boolean).join(' / ');
@@ -64,22 +63,26 @@ function parallax() {
   for (const t of cover.querySelectorAll('.ct')) t.style.transform = `translate3d(0, ${-scrollY * +t.dataset.sp}px, 0)`;
 }
 
-/** Pin the title under the current photo and the phone counter row above it, using where the
-    photo actually is on screen (not the middle of the screen, which moves when a phone's
-    address bar grows or shrinks). offsetTop/offsetHeight ignore the zoom-in animation. */
-function pin() {
-  const m = document.querySelector('.ri.on img, .ri.on video'); if (!m) return;
-  let y = 0, el = m;
-  while (el) { y += el.offsetTop; el = el.offsetParent; }
-  const top = y - scrollY, ov = $('ov');
-  ov.style.setProperty('--ptop', top + 'px');
-  ov.style.setProperty('--pbot', top + m.offsetHeight + 'px');
+/* ---------- settling ----------
+   The side text stays fixed in the middle of the screen. On phones, the address bar growing or
+   shrinking changes the screen height, which can leave the photo slightly off-centre so the text
+   overlaps it. So once scrolling stops (and your finger is off the screen), or the screen size
+   changes, the current photo glides back to the exact centre under the text. */
+let touching = false, settleT = 0;
+function settle() {
+  if (touching || document.body.dataset.mode !== 'reel' || $('ov').classList.contains('off')) return;
+  if (!$('lb').hidden || document.querySelector('dialog[open]') || !$('menu').hidden || !$('search').hidden) return;
+  measure();
+  const i = nearest(), diff = centers[i] - (scrollY + innerHeight / 2);
+  if (Math.abs(diff) > 2) scrollTo({ top: scrollY + diff, behavior: calm() ? 'auto' : 'smooth' });
 }
-// Re-pin when the screen size changes (rotating, or the phone's address bar collapsing)
-// and when the current photo finishes loading.
-addEventListener('resize', () => requestAnimationFrame(pin));
-window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(pin));
-document.addEventListener('load', e => { if (e.target.closest?.('.ri.on')) pin(); }, true);
+const settleSoon = (ms = 180) => { clearTimeout(settleT); settleT = setTimeout(settle, ms); };
+addEventListener('touchstart', () => { touching = true; clearTimeout(settleT); }, { passive: true });
+addEventListener('touchend', () => { touching = false; settleSoon(); }, { passive: true });
+addEventListener('touchcancel', () => { touching = false; settleSoon(); }, { passive: true });
+addEventListener('scrollend', () => settleSoon(60));
+addEventListener('resize', () => settleSoon(250));
+window.visualViewport?.addEventListener('resize', () => settleSoon(250));
 
 let raf = 0;
 function onScroll() {
@@ -87,7 +90,7 @@ function onScroll() {
   raf = requestAnimationFrame(() => {
     raf = 0;
     parallax();
-    if (document.body.dataset.mode === 'reel') { setActive(nearest()); overlayState(); pin(); }
+    if (document.body.dataset.mode === 'reel') { setActive(nearest()); overlayState(); settleSoon(); }
   });
 }
 addEventListener('scroll', onScroll, { passive: true });
@@ -99,5 +102,4 @@ function startReel(albumId, toTop) {
   active = -1;
   setActive(toTop ? 0 : (scrollY > 0 ? nearest() : keep), true);
   overlayState();
-  pin();
 }
