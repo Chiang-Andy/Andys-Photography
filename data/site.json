@@ -472,7 +472,7 @@
    "about": "Hi, my name is Andy.\nI like taking pictures, so I created this website to showcase my art!\n\nInspired heavily by easy64films.com and several other photography websites.",
    "instagram": "aro.chiang",
    "email": "",
-   "print": false,
+   "print": true,
    "giscus": {
     "repo": "Chiang-Andy/Andys-Photography",
     "repoId": "R_kgDOWaVcfQ",
