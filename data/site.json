@@ -856,7 +856,9 @@
   },
   "cat-koi-lounge-las-vegas": {
    "name": "Cat & Koi Lounge, Las Vegas",
-   "missing": true
+   "lat": 36.16743,
+   "lng": -115.14841,
+   "approx": true
   }
  },
  "site": {
