@@ -5,7 +5,7 @@
      #albums   list of albums          #a-<id>    one album's reel
      #tags     every tag               #t-<tag>   photos with that tag
      #years    list of years           #y-<year>  photos from that year
-     #latest   new albums, new photos and notes
+     #favorites  photos you've starred
      #about    about you */
 
 const VIEW_KEY = 'photo-site-view';
@@ -17,7 +17,8 @@ let prefer = null;   // the album being viewed, if any
 /** Work out the page from the address bar. */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
-  if (['home', 'albums', 'latest', 'years', 'tags', 'about'].includes(h)) return { page: h };
+  if (h === 'latest') return { page: 'favorites' };   // the old Latest page
+  if (['home', 'albums', 'favorites', 'years', 'tags', 'about'].includes(h)) return { page: h };
   const m = h.match(/^([atys])-(.+)$/);
   if (m) return { page: { a: 'album', t: 'tag', y: 'year', s: 'search' }[m[1]], id: m[2] };
   return { page: 'home' };
@@ -32,7 +33,7 @@ function render(opt) {
 
   // Skip redrawing if nothing that matters has changed.
   const sig = JSON.stringify([r, app.vmode, app.editor, S.loaded, S.site, S.albums, S.posts,
-    S.photos.map(p => [p.id, p.caption, p.albums, p.taken, p.tags, p.place, p.people, p.notes])]);
+    S.photos.map(p => [p.id, p.caption, p.albums, p.taken, p.tags, p.place, p.people, p.notes, p.fav])]);
   if (sig === lastSig && !opt) return;
   const openId = app.lbIndex >= 0 ? app.current[app.lbIndex]?.id : null;
   lastSig = sig;
@@ -76,6 +77,12 @@ function render(opt) {
       html = collection(`“${r.id}”`, `${plural(found.length)} found`, found, 'Nothing matches. Try fewer or different words.');
       break;
     }
+    case 'favorites': {
+      const favs = favPhotos();
+      html = collection('Favorites', favs.length ? `Personal picks · ${plural(favs.length)}` : '', favs,
+        app.editor ? 'No favorites yet. Open a photo and tap the star to add it here.' : 'No favorites yet.');
+      break;
+    }
     case 'year':
       hl = 'Through the years';
       html = collection(r.id, '', yearPhotos(r.id), 'No photos from this year.');
@@ -83,7 +90,6 @@ function render(opt) {
     case 'albums': title = 'Albums'; html = albumsHTML(); break;
     case 'tags': title = 'Tags'; html = tagsHTML(); break;
     case 'years': title = 'Years'; html = yearsHTML(); break;
-    case 'latest': title = 'Latest'; html = latestHTML(); break;
     case 'about': title = 'About'; html = aboutHTML(); break;
   }
 
@@ -115,17 +121,16 @@ app.render = render;
 /** Buttons at the bottom right, and the counter at the bottom left. */
 function bottomBar(r, mode) {
   const b = [], btn = (act, label, solid) => `<button class="chip${solid ? '' : ' g'} cap" data-act="${act}">${label}</button>`;
-  const photoPage = ['home', 'album', 'tag', 'year', 'search'].includes(r.page);
+  const photoPage = ['home', 'album', 'tag', 'year', 'search', 'favorites'].includes(r.page);
   if (r.page === 'home' && S.photos.length > 1) b.push(btn('shuffle', '↻ Shuffle'));
   if (photoPage && app.current.length) b.push(btn('view', app.vmode === 'grid' ? 'Reel view' : 'Grid view'));
   if (app.editor && r.page === 'album' && albumById(r.id)) b.push(btn('editAlbum', 'Edit album'));
-  if (app.editor && r.page === 'latest') b.push(btn('newNote', '＋ Write a note'));
   if (app.editor) b.push(btn('usage', 'Storage'), btn('site', 'Site'), btn('add', '＋ Add photos', true));
   else b.push(btn('connect', 'Owner'));
   // Listed bottom-up, so the first item sits right above the ☰ button and appears first.
   $('bbR').innerHTML = b.reverse().map((h, k) => h.replace('<button ', `<button style="--k:${b.length - 1 - k}" `)).join('');
   if (mode !== 'reel') {
-    const counts = { albums: plural(S.albums.length, 'album'), tags: plural(allTags().length, 'tag'), latest: '', about: '', years: '' };
+    const counts = { albums: plural(S.albums.length, 'album'), tags: plural(allTags().length, 'tag'), about: '', years: '' };
     $('cnt').textContent = r.page in counts ? counts[r.page] : app.current.length ? plural(app.current.length) : '';
   }
 }
@@ -154,7 +159,6 @@ document.addEventListener('click', e => {
 
   const el = t.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, r = route();
-  if (act === 'editPost') { e.preventDefault(); e.stopPropagation(); return noteDialog(S.posts.find(p => p.id === el.dataset.id)); }
   switch (act) {
     case 'bbToggle': return setOptions(!$('bb').classList.contains('open'));
     case 'menu': return openMenu(r.page);
@@ -172,8 +176,6 @@ document.addEventListener('click', e => {
     case 'usage': return usageDialog();
     case 'newAlbum': closeMenu(); return albumDialog();
     case 'editAlbum': return albumDialog(albumById(r.id));
-    case 'newNote': return noteDialog();
-    case 'openPost': return el.classList.toggle('open');
   }
 });
 

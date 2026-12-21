@@ -1,6 +1,5 @@
 'use strict';
-/* Owner-only dialogs: creating/editing albums, writing notes for the Latest page,
-   and site settings (name, intro, about, contact, print border, comments). */
+/* Owner-only dialogs: creating/editing albums and site settings (name, intro, about, contact, print border, comments). */
 
 /* ---------- albums ---------- */
 function albumDialog(a) {
@@ -20,24 +19,6 @@ function albumDialog(a) {
     const name = $('alName').value.trim(), desc = $('alDesc').value.trim(); if (!name) return;
     if (a) await app.db.doc('albums/' + a.id).update({ name, desc });
     else { const id = newId(); await app.db.doc('albums/' + id).set({ name, desc, created: Date.now(), cover: '' }); location.hash = 'a-' + id; }
-  });
-}
-
-/* ---------- notes for the Latest page ---------- */
-function noteDialog(n) {
-  $('noteTitle').textContent = n ? 'Edit note' : 'New note';
-  $('noteHead').value = n?.title || ''; $('noteBody').value = n?.body || '';
-  $('noteDate').value = isoDay(n?.date || Date.now());
-  $('noteAlbum').innerHTML = '<option value="">No album</option>' + albumsSorted().map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
-  $('noteAlbum').value = n?.album || '';
-  $('noteDel').hidden = !n;
-  openDialog('noteDlg', async v => {
-    if (v === 'del' && n) { if (await ask('Delete this note?', 'It will be removed from the Latest page.')) await app.db.doc('posts/' + n.id).delete(); return; }
-    if (v !== 'ok') return;
-    const title = $('noteHead').value.trim(); if (!title) return;
-    const data = { title, body: $('noteBody').value.trim(), date: $('noteDate').value ? fromDay($('noteDate').value) : Date.now(), album: $('noteAlbum').value };
-    await app.db.doc('posts/' + (n?.id || newId())).set(data);
-    toast('Note saved');
   });
 }
 

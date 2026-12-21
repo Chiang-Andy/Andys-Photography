@@ -91,28 +91,7 @@ const years = () => {
 };
 const yearPhotos = y => S.photos.filter(p => yearOf(p) === +y).sort(byDate);
 
-/* ---------- latest feed ----------
-   Built from three things: new albums, days you uploaded photos, and notes you wrote. */
-function latest() {
-  const out = [];
-  const dayKey = ts => new Date(ts).toDateString();
-  for (const a of S.albums) {
-    const ps = albumPhotos(a.id);
-    out.push({ kind: 'Album', date: a.created || 0, title: a.name, body: a.desc, photo: coverOf(a), href: '#a-' + a.id, extra: ps.length ? `${ps.length} photo${ps.length === 1 ? '' : 's'}` : '' });
-  }
-  const days = new Map();
-  for (const p of S.photos) { if (!p.added) continue; const k = dayKey(p.added); if (!days.has(k)) days.set(k, []); days.get(k).push(p); }
-  for (const ps of days.values()) {
-    const albumIds = new Set(ps.flatMap(p => p.albums || []));
-    const one = albumIds.size === 1 ? albumById([...albumIds][0]) : null;
-    // Skip if this is just the first batch of an album created the same day (the album card covers it).
-    if (one && dayKey(one.created || 0) === dayKey(ps[0].added) && ps.every(p => (p.albums || []).includes(one.id))) continue;
-    const n = ps.length;
-    out.push({ kind: 'New photos', date: Math.max(...ps.map(p => p.added)), title: `${n} new photo${n === 1 ? '' : 's'}${one ? ' in ' + one.name : ''}`, photo: ps[0], href: one ? '#a-' + one.id : '#home' });
-  }
-  for (const n of S.posts) {
-    const a = n.album ? albumById(n.album) : null;
-    out.push({ kind: 'Note', date: n.date || 0, title: n.title, body: n.body, photo: a ? coverOf(a) : null, href: a ? '#a-' + a.id : '', post: n });
-  }
-  return out.sort((a, b) => b.date - a.date).slice(0, 40);
-}
+/* ---------- favorites ----------
+   Photos you've starred. Newest favorite first. */
+const isFav = p => !!p.fav;
+const favPhotos = () => S.photos.filter(isFav).sort((a, b) => (b.favAt || 0) - (a.favAt || 0));

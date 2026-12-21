@@ -2,7 +2,7 @@
 /* The full-screen "+" menu: sections on the left, albums in big type on the right.
    Hovering an album shows a fan of its photos (see peek.js). */
 
-const SECTIONS = [['home', 'Index'], ['albums', 'Albums'], ['latest', 'Latest'], ['years', 'Years'], ['tags', 'Tags'], ['about', 'About']];
+const SECTIONS = [['home', 'Index'], ['albums', 'Albums'], ['favorites', 'Favorites'], ['years', 'Years'], ['tags', 'Tags'], ['about', 'About']];
 
 function openMenu(currentPage) {
   $('msec').innerHTML = SECTIONS.map(([k, label]) => `<a href="#${k}"${k === currentPage ? ' aria-current="page"' : ''}>${label}</a>`).join('') +

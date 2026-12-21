@@ -10,19 +10,19 @@ A photo and video portfolio that runs on GitHub Pages. You add photos from any d
 | `css/style.css` | How everything looks |
 | `js/util.js` | Small shared helpers |
 | `js/state.js` | The photo and album data, plus helpers that read it |
-| `js/views.js` | Builds each page: cover, reel, albums, years, tags, latest, about |
+| `js/views.js` | Builds each page: cover, reel, albums, years, tags, about |
 | `js/reel.js` | The scrolling reel and the drifting cover photos |
 | `js/peek.js` | Photo previews when you hover a tag, album or year (or press and hold on a phone) |
 | `js/search.js` | The search screen (magnifying glass, or press / on a computer) |
 | `js/menu.js` | The full-screen "+" menu |
 | `js/viewer.js` | The full-screen photo view with captions, tags and comments |
 | `js/dupes.js` | Duplicate checks when uploading, and **Site → Find duplicates** |
-| `js/owner.js` | Owner-only dialogs: albums, notes, site settings |
+| `js/owner.js` | Owner-only dialogs: albums and site settings |
 | `js/upload.js` | Resizing and uploading photos and videos |
 | `js/storage.js` | Saving everything to this GitHub repo |
 | `js/usage.js` | The Storage screen: space used by photos, videos and site files |
 | `js/main.js` | Starts the site and decides which page to show |
-| `data/site.json` | Your albums, captions, tags, notes and settings (the site writes this) |
+| `data/site.json` | Your albums, captions, tags, favorites and settings (the site writes this) |
 | `photos/` | Your uploaded photos and videos (the site writes these) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -51,7 +51,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **Index (home):** a cover with your name in huge type and photos drifting at different speeds as you scroll. Below it is the reel: every photo in random order, scrolling through the middle, with a numbered list on the sides and the current photo's title underneath. Tap the middle photo to open it.
 - **"+" menu:** the "+" at the top opens a full-screen menu with every section and your albums in big type.
 - **Albums:** your albums, plus tag buttons to browse by. Hover an album (or press and hold on a phone) to preview a few of its photos, with the cover on top.
-- **Latest:** new albums, days you uploaded photos, and notes you write, newest first.
+- **Favorites:** your personal picks, newest favorite first. Your favorites also show first on the cover.
 - **Years:** every year you have photos from. Hover a year (or press and hold on a phone) to preview a few of its photos, and tap one to see them all in order.
 - **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
 - **About:** your About text in large type, with your Instagram and email if you add them.
@@ -65,8 +65,8 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **White print border:** when signed in, open any photo and tick or untick **White print border** at the top of the details. It changes the border for every photo (the same setting as in **Site**).
 - **Storage** (in the ☰ options) shows how much space your photos, videos and site files use out of about 1 GB, roughly how many more photos fit, and your biggest items.
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
+- **Favorite a photo:** open it and tap the star next to its title (or press **F** on a computer). The star fills in and the photo appears on the Favorites page. Tap again to remove it. Visitors see a filled star on your favorites but can't change it.
 - **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
-- **＋ Write a note** (on the Latest page) posts a short update. You can link it to an album.
 - **Site** changes your site name, tagline, cover intro line, About text, Instagram, email, the white print border around opened photos, and comments.
 - Wait for the top right to say *Saved ✓* before you close the page.
 - **Videos** up to 50 MB can be added. They play silently in the reel and with sound when opened. iPhone videos (.mov) play best in Safari; Chrome and Android may not play some of them.

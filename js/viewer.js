@@ -46,6 +46,14 @@ function showViewer() {
   $('lbStrip').innerHTML = `<span>${esc(titleOf(p, viewPrefer))}</span><span>${num}</span>`;
   $('lbCount').textContent = num;
   $('lbTitle').textContent = titleOf(p, viewPrefer);
+  // Star: the owner can toggle it; visitors only see it on favorited photos.
+  const star = $('lbStar');
+  star.hidden = !app.editor && !p.fav;
+  star.disabled = !app.editor;
+  star.classList.toggle('on', !!p.fav);
+  star.setAttribute('aria-pressed', !!p.fav);
+  star.setAttribute('aria-label', !app.editor ? 'A favorite' : p.fav ? 'Remove from favorites' : 'Add to favorites');
+  star.title = !app.editor ? 'Favorite' : p.fav ? 'Remove from favorites (F)' : 'Add to favorites (F)';
 
   // Stacked caption, like Ross Halfin's: place, people, date, camera, albums.
   const albums = (p.albums || []).map(albumById).filter(Boolean);
@@ -101,6 +109,7 @@ $('lbStage').addEventListener('click', e => { if (e.target === $('lbStage')) clo
 addEventListener('keydown', e => {
   if ($('lb').hidden || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') closeViewer();
+  else if ((e.key === 'f' || e.key === 'F') && app.editor) toggleFav();
 });
 let tx = null, ty = 0;   // swipe left/right on phones
 $('lbStage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
@@ -139,6 +148,16 @@ $('lbPrint').addEventListener('change', async () => {
   try { await app.db.doc('site/settings').set({ ...S.site, print: on }); toast(on ? 'Print border on' : 'Print border off'); }
   catch { toast('Couldn’t save'); }
 });
+
+/* Favorite star (owner): fills in when the photo is a favorite. */
+async function toggleFav() {
+  const p = app.current[app.lbIndex]; if (!p || !app.editor) return;
+  const on = !p.fav;
+  $('lbStar').classList.toggle('on', on);
+  $('lbStar').classList.remove('pop'); void $('lbStar').offsetWidth; $('lbStar').classList.add('pop');
+  await save(on ? { fav: true, favAt: Date.now() } : { fav: false }, on ? 'Added to Favorites' : 'Removed from Favorites');
+}
+$('lbStar').onclick = toggleFav;
 
 $('lbCover').onclick = async () => {
   const p = app.current[app.lbIndex]; if (!p || !viewPrefer) return;

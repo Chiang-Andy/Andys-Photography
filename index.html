@@ -47,7 +47,7 @@
     <span class="sync" id="sync" hidden></span>
     <span class="links hide-sm">
       <a class="roll" href="#home" data-r="home"><i><span data-t="Index">Index</span></i></a><span class="sl">/</span>
-      <a class="roll" href="#latest" data-r="latest"><i><span data-t="Latest">Latest</span></i></a><span class="sl">/</span>
+      <a class="roll" href="#favorites" data-r="favorites"><i><span data-t="Favorites">Favorites</span></i></a><span class="sl">/</span>
       <a class="roll" href="#years" data-r="years"><i><span data-t="Years">Years</span></i></a><span class="sl">/</span>
       <a class="roll" href="#about" data-r="about"><i><span data-t="About">About</span></i></a>
     </span>
@@ -110,7 +110,11 @@
     <div class="cap mu" id="lbCount"></div>
     <!-- owner only: same setting as Site → print border, applies to every photo -->
     <label class="tick cap" id="lbPrintWrap" hidden><input type="checkbox" id="lbPrint"> White print border</label>
-    <h2 id="lbTitle"></h2>
+    <div class="trow">
+      <h2 id="lbTitle"></h2>
+      <!-- Favorite star: a button for the owner, a filled star for visitors on favorited photos -->
+      <button class="star" id="lbStar" type="button" aria-pressed="false" aria-label="Add to favorites" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.65 5.45 5.98.84-4.33 4.2 1.03 5.95L12 17.03l-5.33 2.81 1.03-5.95-4.33-4.2 5.98-.84z"/></svg></button>
+    </div>
     <div class="stack cap" id="lbStack"></div>
     <div class="tags" id="lbTags"></div>
     <p class="notes" id="lbNotes"></p>
@@ -153,15 +157,6 @@
   <label class="f">Name<input class="in" type="text" id="alName" required maxlength="80" placeholder="Disneyland trip"></label>
   <label class="f">Description (optional)<textarea class="in" id="alDesc" maxlength="600" placeholder="Three days of rides, churros and fireworks."></textarea></label>
   <div class="acts"><button class="chip g danger" id="alDel" value="del" hidden style="margin-right:auto">Delete album</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Save</button></div>
-</form></dialog>
-
-<dialog id="noteDlg"><form method="dialog" id="noteForm" class="cap">
-  <h2 id="noteTitle">New note</h2>
-  <label class="f">Headline<input class="in" type="text" id="noteHead" required maxlength="120" placeholder="Back from Disneyland"></label>
-  <label class="f">Text<textarea class="in" id="noteBody" maxlength="4000" placeholder="A few words about it…"></textarea></label>
-  <label class="f">Date<input class="in" type="date" id="noteDate"></label>
-  <label class="f">Link to an album (optional)<select class="in" id="noteAlbum"></select></label>
-  <div class="acts"><button class="chip g danger" id="noteDel" value="del" hidden style="margin-right:auto">Delete note</button><button class="chip g" value="cancel" formnovalidate>Cancel</button><button class="chip" value="ok">Save</button></div>
 </form></dialog>
 
 <dialog id="siteDlg"><form method="dialog" id="siteForm" class="cap">

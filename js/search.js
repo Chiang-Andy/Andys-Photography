@@ -16,7 +16,7 @@ function haystack(p) {
   return fold([
     p.caption, p.place, p.people, p.notes, p.camera, (p.tags || []).join(' '),
     (p.albums || []).map(id => albumById(id)?.name).join(' '),
-    d && d.getFullYear(), d && MONTHS[d.getMonth()], isVid(p) ? 'video' : 'photo',
+    d && d.getFullYear(), d && MONTHS[d.getMonth()], isVid(p) ? 'video' : 'photo', p.fav && 'favorite favourite',
   ].filter(Boolean).join(' '));
 }
 

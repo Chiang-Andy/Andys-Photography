@@ -16,7 +16,8 @@ const SLOTS = [   // left %, top %, width %, height (vh), speed, in front of the
 const SLOTS_SM = [[-4, 52, 40, 18, .2, 1], [34, 62, 34, 20, .34, 1], [70, 48, 36, 18, .26, 0], [6, 76, 30, 14, .16, 0], [66, 74, 32, 14, .4, 1]];
 function coverHTML(photos) {
   const s = site();
-  const pics = photos.filter(p => !isVid(p) || p.thumb).slice(0, 8);
+  // Favorites go on the cover first, then the rest.
+  const pics = [...photos.filter(isFav), ...photos.filter(p => !isFav(p))].filter(p => !isVid(p) || p.thumb).slice(0, 8);
   const slots = innerWidth < 760 ? SLOTS_SM : SLOTS;
   const tiles = pics.slice(0, slots.length).map((p, i) => {
     const [l, t, w, h, sp, front] = slots[i];
@@ -102,23 +103,6 @@ function yearsHTML() {
       const nAlb = new Set(photos.flatMap(p => p.albums || [])).size;
       return `<li><a class="arow" href="#y-${year}" data-peek="year:${year}"><img class="th" src="${cv}" alt="" loading="lazy"><span class="n cap">${pad2(i + 1)}</span><span class="t">${year}</span><span class="c cap">${plural(photos.length)}${nAlb ? ' · ' + plural(nAlb, 'album') : ''}</span><span class="y cap"></span></a></li>`;
     }).join('')}</ol>` : '<p class="mu">Photos will be grouped by the year they were taken.</p>'}
-  </div>`;
-}
-
-/* ---------- latest page, inspired by Ross Halfin's diary ---------- */
-function latestHTML() {
-  const items = latest();
-  return `<div class="page"><div class="ghead"><h1>Latest</h1><p>New albums, new photos and notes.</p></div>
-    ${items.length ? `<div class="feed">${items.map(it => {
-      const tag = it.href ? 'a' : 'button';
-      const attrs = it.href ? `href="${esc(it.href)}"` : `type="button" data-act="openPost"`;
-      return `<${tag} class="post" ${attrs}>
-        <div class="im">${it.photo ? `<img src="${thumb(it.photo)}" alt="" loading="lazy">` : ''}</div>
-        <div class="k cap">${fmtDate(it.date, { day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(it.kind)}${it.extra ? ' · ' + esc(it.extra) : ''}</div>
-        <h3>${esc(it.title)}</h3>${it.body ? `<p>${esc(it.body)}</p>` : ''}
-        ${it.post && app.editor ? `<span class="chip g cap ed" data-act="editPost" data-id="${esc(it.post.id)}">Edit note</span>` : ''}
-      </${tag}>`;
-    }).join('')}</div>` : '<p class="mu">Nothing here yet.</p>'}
   </div>`;
 }
 
