@@ -497,6 +497,19 @@
    "name": "Disneyland, Anaheim",
    "lat": 33.81365,
    "lng": -117.91974
+  },
+  "getty-s-museum-villa-los-angeles": {
+   "name": "Getty's Museum Villa, Los Angeles",
+   "missing": true
+  },
+  "downtown-los-angeles": {
+   "name": "Downtown, Los Angeles",
+   "lat": 34.048,
+   "lng": -118.2521
+  },
+  "cat-koi-lounge-las-vegas": {
+   "name": "Cat & Koi Lounge, Las Vegas",
+   "missing": true
   }
  },
  "site": {
