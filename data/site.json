@@ -850,7 +850,9 @@
   },
   "getty-s-museum-villa-los-angeles": {
    "name": "Getty's Museum Villa, Los Angeles",
-   "missing": true
+   "lat": 34.05369,
+   "lng": -118.24277,
+   "approx": true
   },
   "cat-koi-lounge-las-vegas": {
    "name": "Cat & Koi Lounge, Las Vegas",
