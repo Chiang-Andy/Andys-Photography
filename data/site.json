@@ -845,8 +845,9 @@
   },
   "oyster-bar-las-vegas": {
    "name": "Oyster Bar, Las Vegas",
-   "lat": 36.1195,
-   "lng": -115.17151
+   "lat": 36.10903,
+   "lng": -115.18616,
+   "moved": true
   },
   "getty-s-museum-villa-los-angeles": {
    "name": "Getty's Museum Villa, Los Angeles",
