@@ -578,9 +578,12 @@
   "mxx7wp2q9hxqgy": {
    "caption": "Cat by the Window",
    "place": "Cat & Koi Lounge, Las Vegas",
-   "people": "Cambria",
+   "people": "",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Cat",
+    "Animals"
+   ],
    "albums": [],
    "sha": "7d2bc769c97262420c0f83c5430c17a10960847b68e5953bc45c338af0a855fa",
    "ph": "a69a919d82948f987e86969d6b696f949c9290687f6d5c579992977a674b564b94a1c3e0df876633d8daac9baa6927198d989984756e451ba6666d9b93676c68",
