@@ -794,7 +794,9 @@
    "place": "Oyster Bar, Las Vegas",
    "people": "",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Food"
+   ],
    "albums": [],
    "sha": "44433ee2dedf3e72a613ed9244db7632ef646f23b70e454fa8974ab9a5e69339",
    "ph": "1057551735210c0d16b0a5b3c4c1a3301e9fc2c5b5afa3a4245f97b5a9ac845f4c7e9bb388a37741757d9dcab5c0be9eac537cc6a4a1b1b29d6c80b6281f4328",
