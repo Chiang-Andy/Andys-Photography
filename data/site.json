@@ -853,6 +853,12 @@
    "lat": 34.05369,
    "lng": -118.24277,
    "approx": true
+  },
+  "cat-koi-lounge-las-vegas": {
+   "name": "Cat & Koi Lounge, Las Vegas",
+   "lat": 36.16743,
+   "lng": -115.14841,
+   "approx": true
   }
  },
  "site": {
