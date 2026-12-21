@@ -64,7 +64,9 @@
    "camera": "RICOH GR IV HDF",
    "taken": 1794304029000,
    "added": 1797752509021,
-   "ph": "946f5b6e84b9ae4e774c0d0b1f9f973b1d262b48496668471817639a5283ab541711486b7c707c4648726e6c90b19b739aaf6a58b3b3919783b2826fa3654437"
+   "ph": "946f5b6e84b9ae4e774c0d0b1f9f973b1d262b48496668471817639a5283ab541711486b7c707c4648726e6c90b19b739aaf6a58b3b3919783b2826fa3654437",
+   "fav": true,
+   "favAt": 1797850322425
   },
   "mxvjfdwrrb97qk": {
    "caption": "Dreamy Look <3",
@@ -359,7 +361,9 @@
    "h": 2400,
    "camera": "RICOH GR IV HDF",
    "taken": 1794304018000,
-   "added": 1797754224252
+   "added": 1797754224252,
+   "fav": true,
+   "favAt": 1797850325226
   },
   "mxvkg5d4udmulc": {
    "caption": "The First Ride",
