@@ -1,15 +1,21 @@
 'use strict';
 /* Map: a page with a pin for every place you've photographed (from each photo's Place field).
+   - Zoomed out, the map is a 3D globe; zoom in and it flattens into a street map.
+     The Globe button flies out to the globe and spins it slowly until you touch it.
    - Pins show a thumbnail and how many photos were taken there. Tap one to see them.
    - Places are looked up on OpenStreetMap the first time the owner opens the map, and the
      spot is saved in your data, so visitors' maps load instantly and never look anything up.
    - If a pin lands in the wrong spot, the owner can drag it to the right one.
    - #pl-<place> pages show all photos from one place.
-   Map tiles: © OpenStreetMap contributors, © CARTO (dark style to match the site). */
+   Map: MapLibre GL (loaded only on this page) with OpenFreeMap's free dark style.
+   Map data © OpenStreetMap contributors. Nothing here is stored in your repo. */
 
 const MAP = (() => {
-  const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/';
-  let map = null, layer = null, markers = new Map(), geocoding = false, leafletP = null, seq = 0;
+  const LIB = 'https://unpkg.com/maplibre-gl@5.24.2/dist/';
+  const STYLES = { dark: 'https://tiles.openfreemap.org/styles/dark', color: 'https://tiles.openfreemap.org/styles/liberty' };
+  const COLOR_KEY = 'photo-site-map-color';
+  const wantColor = () => { try { return localStorage.getItem(COLOR_KEY) === '1'; } catch { return false; } };
+  let map = null, markers = new Map(), geocoding = false, libP = null, seq = 0, spinning = false, introDone = false;
 
   /** Every place name in use: [{ name, slug, photos }] (most photos first). */
   function placesInUse() {
@@ -27,11 +33,11 @@ const MAP = (() => {
   const nameOf = k => placesInUse().find(x => x.slug === k)?.name || saved(k)?.name || k;
 
   /** Load the map library the first time it's needed. */
-  function loadLeaflet() {
-    if (window.L) return Promise.resolve(window.L);
-    return leafletP || (leafletP = new Promise((res, rej) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LEAFLET + 'leaflet.css'; document.head.append(css);
-      const js = document.createElement('script'); js.src = LEAFLET + 'leaflet.js'; js.onload = () => res(window.L); js.onerror = () => { leafletP = null; rej(); }; document.head.append(js);
+  function loadLib() {
+    if (window.maplibregl) return Promise.resolve(window.maplibregl);
+    return libP || (libP = new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LIB + 'maplibre-gl.css'; document.head.append(css);
+      const js = document.createElement('script'); js.src = LIB + 'maplibre-gl.js'; js.onload = () => res(window.maplibregl); js.onerror = () => { libP = null; rej(); }; document.head.append(js);
     }));
   }
 
@@ -55,43 +61,119 @@ const MAP = (() => {
   /** Draw the map after the page is on screen. */
   async function start() {
     const mine = ++seq;   // if the page is redrawn while loading, only the newest start carries on
-    let L;
-    try { L = await loadLeaflet(); } catch { const m = document.querySelector('.maploading'); if (m) m.textContent = 'The map couldn’t load. Check your connection.'; return; }
+    let ml;
+    try { ml = await loadLib(); } catch { const m = document.querySelector('.maploading'); if (m) m.textContent = 'The map couldn’t load. Check your connection.'; return; }
     if (mine !== seq) return;
     const el = $('map'); if (!el) return;
     if (map) { map.remove(); map = null; }
     el.innerHTML = '';
-    map = L.map(el, { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView([30, -40], 2);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
-    layer = L.layerGroup().addTo(map);
-    draw(true);
+    const pts = spots();
+    const mid = pts.length ? [pts.reduce((t, p) => t + p[0], 0) / pts.length, 25] : [-40, 25];
+    try {
+      map = new ml.Map({ container: el, style: wantColor() ? STYLES.color : STYLES.dark, center: mid, zoom: 1.3, attributionControl: { compact: true }, maxPitch: 60 });
+    } catch { el.innerHTML = '<p class="msg maploading">This browser can’t show the map.</p>'; return; }
+    map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-left');
+    map.addControl(globeButton(), 'top-left');
+    map.addControl(colorButton(), 'top-left');
+    map.on('style.load', () => {
+      try { map.setProjection({ type: 'globe' }); } catch {}
+      // a soft glow around the globe that fades as you zoom in
+      try { map.setSky({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] }); } catch {}
+    });
+    for (const ev of ['mousedown', 'touchstart', 'wheel', 'dragstart']) map.on(ev, () => { spinning = false; });
+    map.once('load', () => {
+      draw(false);
+      // the first time: start on the globe, then glide down to your places
+      if (!introDone && pts.length) { introDone = true; setTimeout(() => map && fit(2600), 700); }
+      else fit(0);
+    });
     if (app.editor) lookUpMissing();
   }
 
+  /** [lng, lat] of every place that has a saved spot */
+  function spots() {
+    return placesInUse().map(pl => saved(pl.slug)).filter(sp => sp && sp.lat != null).map(sp => [sp.lng, sp.lat]);
+  }
+
+  /** Zoom to show every pin (duration 0 = jump). */
+  function fit(duration) {
+    const pts = spots(); if (!map || !pts.length) return;
+    spinning = false;
+    if (pts.length === 1) return map.flyTo({ center: pts[0], zoom: 12, duration });
+    const b = new window.maplibregl.LngLatBounds(pts[0], pts[0]);
+    pts.forEach(p => b.extend(p));
+    map.fitBounds(b, { padding: 70, maxZoom: 13, duration });
+  }
+
+  /** The Globe button: fly out to the whole earth and let it turn slowly. */
+  function globeButton() {
+    return {
+      onAdd() {
+        const box = document.createElement('div');
+        box.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+        box.innerHTML = '<button type="button" class="globebtn" title="Globe" aria-label="Show the globe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>';
+        box.firstChild.onclick = () => {
+          if (spinning) { spinning = false; return fit(2200); }   // second tap: back to your places
+          map.flyTo({ center: map.getCenter(), zoom: 1.3, pitch: 0, bearing: 0, duration: 2200 });
+          map.once('moveend', () => { spinning = true; spin(); });
+        };
+        return box;
+      },
+      onRemove() {},
+    };
+  }
+  /** The color button: switch between the dark map and a full-color one (remembered on this device). */
+  function colorButton() {
+    return {
+      onAdd() {
+        const box = document.createElement('div');
+        box.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+        box.innerHTML = '<button type="button" class="colorbtn" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>';
+        const b = box.firstChild;
+        const show = on => { b.setAttribute('aria-pressed', on); b.title = on ? 'Dark map' : 'Color map'; b.setAttribute('aria-label', b.title); b.classList.toggle('on', on); };
+        show(wantColor());
+        b.onclick = () => {
+          const on = !wantColor();
+          try { localStorage.setItem(COLOR_KEY, on ? '1' : '0'); } catch {}
+          show(on);
+          map.setStyle(on ? STYLES.color : STYLES.dark);   // the globe and glow come back on 'style.load'
+        };
+        return box;
+      },
+      onRemove() {},
+    };
+  }
+  function spin() {
+    if (!spinning || !map || map.getZoom() > 3) { spinning = false; return; }
+    const c = map.getCenter();
+    map.easeTo({ center: [c.lng - 12, c.lat], duration: 2000, easing: t => t });
+    map.once('moveend', spin);
+  }
+
   /** Put a pin on every place that has a saved spot. */
-  function draw(fit) {
-    if (!map || !window.L) return;
-    const L = window.L;
-    layer.clearLayers(); markers.clear();
-    const pts = [];
+  function draw(refit) {
+    if (!map || !window.maplibregl) return;
+    const ml = window.maplibregl;
+    for (const mk of markers.values()) mk.remove();
+    markers.clear();
     for (const pl of placesInUse()) {
       const sp = saved(pl.slug); if (!sp || sp.lat == null) continue;
       const c = pl.photos[0];
-      const icon = L.divIcon({ className: 'pin', iconSize: [52, 52], iconAnchor: [26, 26], popupAnchor: [0, -24],
-        html: `<span class="pinimg" style="background-image:url('${esc(src(c.thumb || c.full))}')"></span><b>${pl.photos.length}</b>` });
-      const mk = L.marker([sp.lat, sp.lng], { icon, draggable: app.editor, title: pl.name, riseOnHover: true }).addTo(layer);
-      mk.bindPopup(() => popup(pl), { maxWidth: 300, minWidth: 240, className: 'ppop' });
+      const el = document.createElement('div');
+      el.className = 'pin'; el.title = pl.name;
+      el.innerHTML = `<span class="pinimg" style="background-image:url('${esc(src(c.thumb || c.full))}')"></span><b>${pl.photos.length}</b>`;
+      const mk = new ml.Marker({ element: el, draggable: app.editor, anchor: 'center' })
+        .setLngLat([sp.lng, sp.lat])
+        .setPopup(new ml.Popup({ offset: 30, maxWidth: '300px', className: 'ppop', focusAfterOpen: false }).setHTML(popup(pl)))
+        .addTo(map);
       if (app.editor) mk.on('dragend', async () => {
-        const { lat, lng } = mk.getLatLng();
+        const { lat, lng } = mk.getLngLat();
         await app.db.doc('places/' + pl.slug).set({ name: pl.name, lat: +lat.toFixed(5), lng: +lng.toFixed(5), moved: true });
         toast(`Moved the pin for ${pl.name}`);
       });
-      markers.set(pl.slug, mk); pts.push([sp.lat, sp.lng]);
+      markers.set(pl.slug, mk);
     }
-    if (fit && pts.length) pts.length === 1 ? map.setView(pts[0], 12) : map.fitBounds(pts, { padding: [60, 60], maxZoom: 13 });
+    if (refit) fit(1200);
     missing();
   }
 
@@ -158,7 +240,12 @@ const MAP = (() => {
     const row = e.target.closest('.prow');
     if (row && map) {
       const mk = markers.get(row.dataset.place);
-      if (mk) { map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 12), { duration: .8 }); setTimeout(() => mk.openPopup(), 850); }
+      if (mk) {
+        spinning = false;
+        for (const o of markers.values()) if (o.getPopup()?.isOpen()) o.togglePopup();
+        map.flyTo({ center: mk.getLngLat(), zoom: Math.max(map.getZoom(), 12), duration: 1600 });
+        map.once('moveend', () => { if (!mk.getPopup().isOpen()) mk.togglePopup(); });
+      }
       else { location.hash = 'pl-' + encodeURIComponent(row.dataset.place); }
       if (innerWidth < 900) $('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -169,7 +256,7 @@ const MAP = (() => {
     if (a) app.openAfter = a.dataset.open;
   });
 
-  return { html, start, draw, photosAt, nameOf, stop: () => { seq++; map?.remove(); map = null; } };
+  return { html, start, draw, photosAt, nameOf, stop: () => { seq++; spinning = false; map?.remove(); map = null; markers.clear(); } };
 })();
 
 const mapHTML = MAP.html;

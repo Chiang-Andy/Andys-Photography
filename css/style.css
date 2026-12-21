@@ -403,28 +403,32 @@ body.selecting .tile .tc { display: none; }
 .prow b { display: block; font-weight: 400; font-family: var(--serif); font-size: 22px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mapmiss { margin-top: 22px; padding: 12px; border: 1px solid var(--line); display: grid; gap: 8px; }
 .mrowx { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+/* the map library's parts, in the site's colors */
+.mappage .maplibregl-map { background: #070707; font-family: var(--sans); }
+.mappage .maplibregl-ctrl-group { background: #1d1d1d; border-radius: 0; box-shadow: none; border: 1px solid var(--line); }
+.mappage .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+.mappage .maplibregl-ctrl-group button:hover { background-color: #262624 !important; }
+.mappage .maplibregl-ctrl-icon { filter: invert(1); }
+.mappage .globebtn, .mappage .colorbtn { display: grid; place-items: center; color: var(--ink); }
+.mappage .colorbtn.on { color: #e8b04a; }
+.mappage .maplibregl-ctrl-attrib { background: rgba(20,20,20,.75); color: var(--mute); }
+.mappage .maplibregl-ctrl-attrib a { color: var(--ink); }
+.mappage .maplibregl-ctrl-attrib-button { filter: invert(1); background-color: transparent; }
+.ppop .maplibregl-popup-content { background: #1d1d1d; color: var(--ink); border-radius: 0; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); min-width: 240px; }
+.ppop .maplibregl-popup-tip { display: none; }
+.ppop .maplibregl-popup-close-button { color: var(--mute); font-size: 20px; padding: 2px 8px; }
 /* pins: a round photo with the number of photos */
-.pin { background: none; border: 0; }
+.pin { width: 52px; height: 52px; cursor: pointer; }
 .pinimg { display: block; width: 52px; height: 52px; border-radius: 50%; background: #333 center / cover; border: 2px solid var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.6); transition: transform .25s var(--ease); }
 .pin:hover .pinimg { transform: scale(1.12); }
 .pin b { position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ink); color: var(--bg); font: 500 11px/22px var(--sans); text-align: center; }
 /* the map library's popups and controls, restyled dark */
-/* OpenStreetMap's map, turned dark to match the site */
-.mappage .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.85) brightness(.85) contrast(.9); }
-.mappage .leaflet-container { background: #151515; font-family: var(--sans); }
-.ppop .leaflet-popup-content-wrapper, .ppop .leaflet-popup-tip { background: #1d1d1d; color: var(--ink); border-radius: 0; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
-.ppop .leaflet-popup-content { margin: 14px; }
-.ppop a.leaflet-popup-close-button { color: var(--mute); }
 .ppin { display: grid; gap: 8px; }
 .ppin b { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .pstrip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .pstrip img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .ppin .chip { justify-self: start; color: var(--ink); }
 .ppin .msg { font-size: 12px; }
-.mappage .leaflet-bar a { background: #1d1d1d; color: var(--ink); border-color: var(--line); }
-.mappage .leaflet-bar a:hover { background: #262624; }
-.mappage .leaflet-control-attribution { background: rgba(20,20,20,.7) !important; color: var(--mute); }
-.mappage .leaflet-control-attribution a { color: var(--ink); }
 @media (max-width: 900px) {
   .mappage { grid-template-columns: 1fr; height: auto; }
   .map { height: 62svh; }
@@ -461,4 +465,3 @@ textarea.in { min-height: 96px; resize: vertical; line-height: 1.5; }
 .checks input { width: 18px; height: 18px; accent-color: var(--ink); }
 .dropall { position: fixed; inset: 12px; z-index: 60; border: 1px dashed var(--ink); background: rgba(18,18,18,.85); display: grid; place-items: center; font-family: var(--serif); font-size: clamp(40px, 6vw, 72px); pointer-events: none; }
 .toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--bg); padding: 11px 16px; max-width: calc(100vw - 24px); animation: pop .4s var(--ease); }
-.mappage .leaflet-bar a.leaflet-disabled { background: #1d1d1d; color: #4a4a48; }
