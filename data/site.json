@@ -495,7 +495,10 @@
    "place": "Cat & Koi Lounge, Las Vegas",
    "people": "",
    "notes": "",
-   "tags": [],
+   "tags": [
+    "Cat",
+    "Animals"
+   ],
    "albums": [],
    "sha": "7a24ecb660b549d04c110600ddf4e306adf83e8c4c84b7c764eb8e3e18b8a1f5",
    "ph": "d7cbc49ed5c7b6b4c8c6b1b2c7bfb4a4c2a8818582aea19f9798743b52bda69c5c977a393379b79862574b4d5671a27c715e4c4d59655244726b6769755c4c3f",
