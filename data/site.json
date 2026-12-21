@@ -779,6 +779,56 @@
    },
    "taken": 1794394613000,
    "added": 1797854049448
+  },
+  "mxx7wp2q9hxqgy": {
+   "caption": "",
+   "place": "",
+   "people": "",
+   "notes": "",
+   "tags": [],
+   "albums": [],
+   "sha": "7d2bc769c97262420c0f83c5430c17a10960847b68e5953bc45c338af0a855fa",
+   "ph": "a69a919d82948f987e86969d6b696f949c9290687f6d5c579992977a674b564b94a1c3e0df876633d8daac9baa6927198d989984756e451ba6666d9b93676c68",
+   "full": "photos/mxx7wp2pclac3b.jpg",
+   "thumb": "photos/mxx7wp2p5kyn8d.jpg",
+   "w": 1350,
+   "h": 2400,
+   "camera": "Apple iPhone 18 Pro Max",
+   "settings": {
+    "f": 1.5,
+    "s": "1/40",
+    "iso": 320,
+    "mm": 7,
+    "mm35": 48,
+    "lens": "iPhone 18 Pro Max back triple camera 6.93mm f/1.48"
+   },
+   "taken": 1797562160000,
+   "added": 1797854093810
+  },
+  "mxx7wp2y7fed2s": {
+   "caption": "",
+   "place": "",
+   "people": "",
+   "notes": "",
+   "tags": [],
+   "albums": [],
+   "sha": "44433ee2dedf3e72a613ed9244db7632ef646f23b70e454fa8974ab9a5e69339",
+   "ph": "1057551735210c0d16b0a5b3c4c1a3301e9fc2c5b5afa3a4245f97b5a9ac845f4c7e9bb388a37741757d9dcab5c0be9eac537cc6a4a1b1b29d6c80b6281f4328",
+   "full": "photos/mxx7wp2yo437p9.jpg",
+   "thumb": "photos/mxx7wp2yuxt4ip.jpg",
+   "w": 2400,
+   "h": 1599,
+   "camera": "Apple iPhone 18 Pro Max",
+   "settings": {
+    "f": 1.8,
+    "s": "1/180",
+    "iso": 80,
+    "mm": 35,
+    "mm35": 35,
+    "lens": "iPhone 18 Pro Max back camera 6.93mm f/1.8"
+   },
+   "taken": 1796628803000,
+   "added": 1797854093818
   }
  },
  "posts": {},
