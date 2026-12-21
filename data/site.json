@@ -854,6 +854,12 @@
    "lat": 36.12484,
    "lng": -115.20367,
    "moved": true
+  },
+  "getty-s-museum-villa-los-angeles": {
+   "name": "Getty's Museum Villa, Los Angeles",
+   "lat": 34.05369,
+   "lng": -118.24277,
+   "approx": true
   }
  },
  "site": {
