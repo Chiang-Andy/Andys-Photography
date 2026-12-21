@@ -14,7 +14,7 @@ const MAP = (() => {
   const LIB = 'https://unpkg.com/maplibre-gl@5.24.2/dist/';
   const STYLES = { dark: 'https://tiles.openfreemap.org/styles/dark', color: 'https://tiles.openfreemap.org/styles/liberty' };
   const COLOR_KEY = 'photo-site-map-color';
-  const wantColor = () => { try { return localStorage.getItem(COLOR_KEY) === '1'; } catch { return false; } };
+  const wantColor = () => { try { return localStorage.getItem(COLOR_KEY) !== '0'; } catch { return true; } };   // color unless the visitor chose dark
   let map = null, markers = new Map(), geocoding = false, libP = null, seq = 0, spinning = false, introDone = false;
 
   /** Every place name in use: [{ name, slug, photos }] (most photos first). */
