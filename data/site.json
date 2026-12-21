@@ -510,6 +510,11 @@
   "cat-koi-lounge-las-vegas": {
    "name": "Cat & Koi Lounge, Las Vegas",
    "missing": true
+  },
+  "oyster-bar-las-vegas": {
+   "name": "Oyster Bar, Las Vegas",
+   "lat": 36.1195,
+   "lng": -115.17151
   }
  },
  "site": {
