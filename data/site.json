@@ -492,6 +492,13 @@
   }
  },
  "posts": {},
+ "places": {
+  "disneyland-anaheim": {
+   "name": "Disneyland, Anaheim",
+   "lat": 33.81365,
+   "lng": -117.91974
+  }
+ },
  "site": {
   "settings": {
    "title": "Andy's Photography",
