@@ -361,9 +361,8 @@ dialog.wide { width: min(860px, calc(100vw - 24px)); }
 .ss-stage { position: absolute; inset: 0; overflow: hidden; cursor: pointer; }
 .ss-layer { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 1.4s ease; padding: clamp(0px, 3vw, 40px); }
 .ss-layer.on { opacity: 1; }
-.ss-layer img, .ss-layer video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.ss-layer.on img { animation: ssdrift 9s linear both; }
-@keyframes ssdrift { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* fill the space but never crop: the whole photo always shows */
+.ss-layer img, .ss-layer video { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
 .ss-cap { position: absolute; left: var(--pad); bottom: calc(26px + env(safe-area-inset-bottom)); max-width: 60%; pointer-events: none; text-shadow: 0 1px 14px rgba(0,0,0,.8); transition: opacity .5s; }
 .ss-cap h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4vw, 56px); line-height: 1; margin: 6px 0 4px; }
 .ss-cap p { margin: 0; }
@@ -410,6 +409,8 @@ body.selecting .tile .tc { display: none; }
 .pin:hover .pinimg { transform: scale(1.12); }
 .pin b { position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ink); color: var(--bg); font: 500 11px/22px var(--sans); text-align: center; }
 /* the map library's popups and controls, restyled dark */
+/* OpenStreetMap's map, turned dark to match the site */
+.mappage .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.85) brightness(.85) contrast(.9); }
 .mappage .leaflet-container { background: #151515; font-family: var(--sans); }
 .ppop .leaflet-popup-content-wrapper, .ppop .leaflet-popup-tip { background: #1d1d1d; color: var(--ink); border-radius: 0; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
 .ppop .leaflet-popup-content { margin: 14px; }

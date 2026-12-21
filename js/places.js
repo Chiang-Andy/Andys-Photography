@@ -62,9 +62,9 @@ const MAP = (() => {
     if (map) { map.remove(); map = null; }
     el.innerHTML = '';
     map = L.map(el, { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView([30, -40], 2);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     layer = L.layerGroup().addTo(map);
     draw(true);
@@ -106,16 +106,25 @@ const MAP = (() => {
   function missing() {
     const box = $('mapMissing'); if (!box) return;
     const miss = placesInUse().filter(pl => saved(pl.slug)?.missing);
-    box.innerHTML = app.editor && miss.length
-      ? `<div class="mapmiss"><p class="msg">Couldn’t find ${miss.length === 1 ? 'this place' : 'these places'} on the map. Try a more specific name in the photo’s Place, like “Disneyland, Anaheim, CA”.</p>
-         ${miss.map(pl => `<div class="mrowx"><span>${esc(pl.name)}</span><button type="button" class="chip g cap" data-retry="${esc(pl.slug)}">Try again</button></div>`).join('')}</div>`
-      : '';
+    const near = placesInUse().filter(pl => saved(pl.slug)?.approx);
+    const rows = list => list.map(pl => `<div class="mrowx"><span>${esc(pl.name)}</span><button type="button" class="chip g cap" data-retry="${esc(pl.slug)}">Try again</button></div>`).join('');
+    box.innerHTML = !app.editor ? '' :
+      (near.length ? `<div class="mapmiss"><p class="msg">${near.length === 1 ? 'This place wasn’t' : 'These places weren’t'} found exactly, so ${near.length === 1 ? 'its pin is' : 'their pins are'} in the middle of the town. Drag ${near.length === 1 ? 'it' : 'them'} to the right spot.</p>${rows(near)}</div>` : '') +
+      (miss.length ? `<div class="mapmiss"><p class="msg">Couldn’t find ${miss.length === 1 ? 'this place' : 'these places'} on the map. Try a more specific name in the photo’s Place, like “Disneyland, Anaheim, CA”.</p>${rows(miss)}</div>` : '');
+  }
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function find(q) {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } });
+    if (!r.ok) throw new Error('lookup failed');
+    return (await r.json())[0] || null;
   }
 
   /** Look up places that don't have a saved spot yet, one per second (OpenStreetMap's rule). */
   async function lookUpMissing() {
     if (geocoding) return;
-    const todo = placesInUse().filter(pl => !saved(pl.slug));
+    // also retry places the older version gave up on, now that it can fall back to the town
+    const todo = placesInUse().filter(pl => { const s = saved(pl.slug); return !s || (s.missing && !s.v2); });
     if (!todo.length) return;
     geocoding = true;
     let n = 0;
@@ -123,11 +132,21 @@ const MAP = (() => {
       if (!$('map')) break;   // left the page
       $('mapMsg').textContent = `Finding places on the map… ${++n} of ${todo.length}`;
       try {
-        const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(pl.name), { headers: { 'Accept-Language': 'en' } });
-        const hit = r.ok ? (await r.json())[0] : null;
-        await app.db.doc('places/' + pl.slug).set(hit ? { name: pl.name, lat: +(+hit.lat).toFixed(5), lng: +(+hit.lon).toFixed(5) } : { name: pl.name, missing: true });
+        // 1. the name as written  2. without "'s" and "&"  3. just the town after the first comma (pin marked approximate)
+        const plain = pl.name.replace(/[’']s\b/g, '').replace(/&/g, 'and');
+        const town = pl.name.includes(',') ? pl.name.slice(pl.name.indexOf(',') + 1).trim() : '';
+        const tries = [[pl.name, false]];
+        if (plain !== pl.name) tries.push([plain, false]);
+        if (town) tries.push([town, true]);
+        let doc = { name: pl.name, missing: true, v2: true };
+        for (let i = 0; i < tries.length; i++) {
+          if (i) await wait(1100);
+          const hit = await find(tries[i][0]);
+          if (hit) { doc = { name: pl.name, lat: +(+hit.lat).toFixed(5), lng: +(+hit.lon).toFixed(5), ...(tries[i][1] ? { approx: true } : {}) }; break; }
+        }
+        await app.db.doc('places/' + pl.slug).set(doc);
       } catch {}
-      await new Promise(r => setTimeout(r, 1100));
+      await wait(1100);
     }
     geocoding = false;
     if ($('mapMsg')) $('mapMsg').textContent = `${plural(placesInUse().length, 'place')} · tap one to find it on the map`;

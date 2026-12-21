@@ -62,7 +62,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **Tags:** every tag, with how many photos have it. Hover a tag (or press and hold on a phone) to preview a few of its photos.
 - **About:** your About text in large type, with your Instagram and email if you add them.
 - **Search:** the magnifying glass at the top (or **/** on a computer) searches titles, places, people, tags, notes, albums, camera, year and month as you type. Every word has to match, so `disneyland 2024 night` narrows things down. Tap a photo to open it, or **See all** (or Enter) for the results as a reel.
-- **Map:** a pin for every place in your photos, with how many photos are there. Tap a pin (or a name in the list) to see a few of them, and **See all** to scroll through every photo from that place. Map data © OpenStreetMap contributors, © CARTO.
+- **Map:** a pin for every place in your photos, with how many photos are there. Tap a pin (or a name in the list) to see a few of them, and **See all** to scroll through every photo from that place. Map © OpenStreetMap contributors.
 - **Slideshow** (in the ☰ options on any photo page) plays the photos full screen, starting from the one you're on. Space pauses, the arrows skip, Esc closes; on a phone, swipe. Videos play through (up to 30 seconds) before moving on.
 - **Grid view** (bottom right) switches any photo page between the reel and a tiled grid.
 
@@ -76,7 +76,7 @@ Do step 5 once on each device (and each browser) you want to upload from. Visito
 - **Open a photo** to add a title, place, people, tags, notes and date, change its albums, set it as the album cover, or delete it.
 - **Favorite a photo:** open it and tap the star next to its title (or press **F** on a computer). The star fills in and the photo appears on the Favorites page. Tap again to remove it. Visitors see a filled star on your favorites but can't change it.
 - **Select** (in the ☰ options) switches to the grid so you can tap several photos, then **Favorite**, **Tags…** (add or remove), **Album…** (add to one, make a new one, or take them out of the album you're in) or **Delete** them all at once. **Done** or Esc goes back.
-- **Map places:** the first time you open the Map, the site looks up each place name once and saves where it is, so visitors' maps load instantly. If a pin is in the wrong spot, drag it where it belongs. Places it couldn't find are listed under the map; rename them in the photo (for example `Santa Monica Pier, CA`) or tap **Try again**.
+- **Map places:** the first time you open the Map, the site looks up each place name once and saves where it is (if it can’t find the exact spot, it puts the pin in the middle of the town after the comma), so visitors' maps load instantly. If a pin is in the wrong spot, drag it where it belongs. Places it couldn't find are listed under the map; rename them in the photo (for example `Santa Monica Pier, CA`) or tap **Try again**.
 - **Edit album** (inside an album) renames or deletes it. Deleting an album keeps its photos.
 - **Site** changes your site name, tagline, cover intro line, About text, Instagram, email, the white print border around opened photos, and comments.
 - Wait for the top right to say *Saved ✓* before you close the page.
