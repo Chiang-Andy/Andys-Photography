@@ -119,6 +119,8 @@ body[data-mode=page] .hdr, body[data-mode=grid] .hdr { background: linear-gradie
 .lst li > span:not(:nth-child(3)) { pointer-events: auto; }
 .lst li.far > span { pointer-events: none; }
 .lst li .y { text-align: right; }
+/* Titles line up on their right edge, next to the photo, mirroring the places on the right side. */
+.lst li .t { text-align: right; }
 .lst li .n::before { content: ""; display: inline-block; width: 12px; }
 .lst li.on .n::before { content: ""; width: 0; height: 0; margin-right: 6px; border-style: solid; border-width: 3.5px 0 3.5px 6px; border-color: transparent transparent transparent currentColor; vertical-align: 1px; }
 .lst li.far { visibility: hidden; }
