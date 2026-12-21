@@ -507,6 +507,14 @@
    "name": "Oyster Bar, Las Vegas",
    "lat": 36.1195,
    "lng": -115.17151
+  },
+  "getty-s-museum-villa-los-angeles": {
+   "name": "Getty's Museum Villa, Los Angeles",
+   "missing": true
+  },
+  "cat-koi-lounge-las-vegas": {
+   "name": "Cat & Koi Lounge, Las Vegas",
+   "missing": true
   }
  },
  "site": {
