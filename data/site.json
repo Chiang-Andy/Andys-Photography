@@ -717,14 +717,14 @@
   },
   "downtown-los-angeles": {
    "name": "Downtown, Los Angeles",
-   "lat": 44.22236,
-   "lng": -42.75951,
+   "lat": 43.64485,
+   "lng": -102.95435,
    "moved": true
   },
   "oyster-bar-las-vegas": {
    "name": "Oyster Bar, Las Vegas",
-   "lat": 3.34477,
-   "lng": -13.01373,
+   "lat": 45.61347,
+   "lng": -101.6736,
    "moved": true
   },
   "cat-koi-lounge-las-vegas": {
