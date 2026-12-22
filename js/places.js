@@ -15,7 +15,7 @@ const MAP = (() => {
   const STYLES = { dark: 'https://tiles.openfreemap.org/styles/dark', color: 'https://tiles.openfreemap.org/styles/liberty' };
   const COLOR_KEY = 'photo-site-map-color';
   const wantColor = () => { try { return localStorage.getItem(COLOR_KEY) !== '0'; } catch { return true; } };   // color unless the visitor chose dark
-  let map = null, markers = new Map(), geocoding = false, libP = null, seq = 0, spinning = false, introDone = false;
+  let map = null, markers = new Map(), geocoding = false, moving = false, libP = null, seq = 0, spinning = false, introDone = false;
 
   /** Every place name in use: [{ name, slug, photos }] (most photos first). */
   function placesInUse() {
@@ -75,6 +75,7 @@ const MAP = (() => {
     map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-left');
     map.addControl(globeButton(), 'top-left');
     map.addControl(colorButton(), 'top-left');
+    if (app.editor) map.addControl(moveButton(), 'top-left');
     map.on('style.load', () => {
       try { map.setProjection({ type: 'globe' }); } catch {}
       // a soft glow around the globe that fades as you zoom in
@@ -143,6 +144,39 @@ const MAP = (() => {
       onRemove() {},
     };
   }
+  /** Owner only: pins are locked so a stray drag can't move them. This button unlocks them. */
+  function moveButton() {
+    return {
+      onAdd() {
+        const box = document.createElement('div');
+        box.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+        box.innerHTML = '<button type="button" class="movebtn" title="Move pins" aria-label="Move pins" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>';
+        box.firstChild.onclick = () => setMoving(!moving);
+        return box;
+      },
+      onRemove() {},
+    };
+  }
+  function setMoving(on) {
+    moving = on;
+    for (const mk of markers.values()) { mk.setDraggable(on); mk.getElement().classList.toggle('movable', on); }
+    const b = document.querySelector('.movebtn');
+    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.title = on ? 'Done moving pins' : 'Move pins'; }
+    toast(on ? 'Pins unlocked: drag one to fix its spot. Tap the button again when you’re done.' : 'Pins locked');
+  }
+
+  /** Put pins back where the map search found them. Uses the saved original spot, or looks the place up again. */
+  async function putBack(slugs) {
+    let lookup = false;
+    for (const k of slugs) {
+      const sp = saved(k); if (!sp) continue;
+      if (sp.orig) await app.db.doc('places/' + k).set({ name: sp.name, lat: sp.orig.lat, lng: sp.orig.lng, ...(sp.orig.approx ? { approx: true } : {}) });
+      else { await app.db.doc('places/' + k).delete(); lookup = true; }
+    }
+    if (lookup) setTimeout(lookUpMissing, 300);
+    toast(slugs.length === 1 ? 'Pin put back' : `Put ${slugs.length} pins back`);
+  }
+
   function spin() {
     if (!spinning || !map || map.getZoom() > 3) { spinning = false; return; }
     const c = map.getCenter();
@@ -160,15 +194,18 @@ const MAP = (() => {
       const sp = saved(pl.slug); if (!sp || sp.lat == null) continue;
       const c = pl.photos[0];
       const el = document.createElement('div');
-      el.className = 'pin'; el.title = pl.name;
+      el.className = 'pin' + (app.editor && moving ? ' movable' : ''); el.title = pl.name;
       el.innerHTML = `<span class="pinimg" style="background-image:url('${esc(src(c.thumb || c.full))}')"></span><b>${pl.photos.length}</b>`;
-      const mk = new ml.Marker({ element: el, draggable: app.editor, anchor: 'center' })
+      const mk = new ml.Marker({ element: el, draggable: app.editor && moving, anchor: 'center' })
         .setLngLat([sp.lng, sp.lat])
         .setPopup(new ml.Popup({ offset: 30, maxWidth: '300px', className: 'ppop', focusAfterOpen: false }).setHTML(popup(pl)))
         .addTo(map);
       if (app.editor) mk.on('dragend', async () => {
         const { lat, lng } = mk.getLngLat();
-        await app.db.doc('places/' + pl.slug).set({ name: pl.name, lat: +lat.toFixed(5), lng: +lng.toFixed(5), moved: true });
+        const was = saved(pl.slug) || {};
+        // remember where the search put it, so "Put back" can undo this
+        const orig = was.orig || (was.moved ? null : { lat: was.lat, lng: was.lng, ...(was.approx ? { approx: true } : {}) });
+        await app.db.doc('places/' + pl.slug).set({ name: pl.name, lat: +lat.toFixed(5), lng: +lng.toFixed(5), moved: true, ...(orig ? { orig } : {}) });
         toast(`Moved the pin for ${pl.name}`);
       });
       markers.set(pl.slug, mk);
@@ -181,7 +218,9 @@ const MAP = (() => {
     const ps = photosAt(pl.slug), href = '#pl-' + encodeURIComponent(pl.slug);
     return `<div class="ppin"><b>${esc(pl.name)}</b><small class="cap mu">${plural(ps.length)}</small>
       <div class="pstrip">${ps.slice(0, 6).map(p => `<a href="${href}" data-open="${esc(p.id)}" title="${esc(titleOf(p))}"><img src="${esc(src(p.thumb || p.full))}" alt=""></a>`).join('')}</div>
-      <a class="chip g cap" href="${href}">See all</a>${app.editor ? '<p class="msg">Wrong spot? Drag the pin.</p>' : ''}</div>`;
+      <a class="chip g cap" href="${href}">See all</a>${!app.editor ? '' : saved(pl.slug)?.moved
+        ? `<p class="msg">You moved this pin.</p><button type="button" class="chip g cap" data-putback="${esc(pl.slug)}">Put back</button>`
+        : '<p class="msg">Wrong spot? Tap the move button on the map, then drag the pin.</p>'}</div>`;
   }
 
   /** Owner only: list places that couldn't be found, with a way to try again. */
@@ -190,7 +229,9 @@ const MAP = (() => {
     const miss = placesInUse().filter(pl => saved(pl.slug)?.missing);
     const near = placesInUse().filter(pl => saved(pl.slug)?.approx);
     const rows = list => list.map(pl => `<div class="mrowx"><span>${esc(pl.name)}</span><button type="button" class="chip g cap" data-retry="${esc(pl.slug)}">Try again</button></div>`).join('');
+    const moved = placesInUse().filter(pl => saved(pl.slug)?.moved);
     box.innerHTML = !app.editor ? '' :
+      (moved.length ? `<div class="mapmiss"><p class="msg">You’ve moved ${plural(moved.length, 'pin')} by hand. If any ended up in the wrong spot, put ${moved.length === 1 ? 'it' : 'them'} back where the map search found ${moved.length === 1 ? 'it' : 'them'}.</p><button type="button" class="chip g cap" data-putback="*">Put back ${moved.length === 1 ? 'moved pin' : 'all moved pins'}</button></div>` : '') +
       (near.length ? `<div class="mapmiss"><p class="msg">${near.length === 1 ? 'This place wasn’t' : 'These places weren’t'} found exactly, so ${near.length === 1 ? 'its pin is' : 'their pins are'} in the middle of the town. Drag ${near.length === 1 ? 'it' : 'them'} to the right spot.</p>${rows(near)}</div>` : '') +
       (miss.length ? `<div class="mapmiss"><p class="msg">Couldn’t find ${miss.length === 1 ? 'this place' : 'these places'} on the map. Try a more specific name in the photo’s Place, like “Disneyland, Anaheim, CA”.</p>${rows(miss)}</div>` : '');
   }
@@ -250,13 +291,22 @@ const MAP = (() => {
       if (innerWidth < 900) $('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
+    const pb = e.target.closest('[data-putback]');
+    if (pb) {
+      const k = pb.dataset.putback;
+      const list = k === '*' ? placesInUse().filter(pl => saved(pl.slug)?.moved).map(pl => pl.slug) : [k];
+      for (const o of markers.values()) if (o.getPopup()?.isOpen()) o.togglePopup();
+      if (k === '*') ask(`Put ${plural(list.length, 'pin')} back?`, 'They’ll go back to where the map search found them.', 'Put back').then(y => y && putBack(list));
+      else putBack(list);
+      return;
+    }
     const retry = e.target.closest('[data-retry]');
     if (retry) { app.db.doc('places/' + retry.dataset.retry).delete().then(() => setTimeout(lookUpMissing, 300)); retry.disabled = true; return; }
     const a = e.target.closest('.ppin [data-open]');
     if (a) app.openAfter = a.dataset.open;
   });
 
-  return { html, start, draw, photosAt, nameOf, stop: () => { seq++; spinning = false; map?.remove(); map = null; markers.clear(); } };
+  return { html, start, draw, photosAt, nameOf, stop: () => { seq++; spinning = false; moving = false; map?.remove(); map = null; markers.clear(); } };
 })();
 
 const mapHTML = MAP.html;

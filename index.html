@@ -134,6 +134,8 @@
     <label class="tick cap" id="lbPrintWrap" hidden><input type="checkbox" id="lbPrint"> White print border</label>
     <div class="trow">
       <h2 id="lbTitle"></h2>
+      <!-- Black & white: only changes how the photo looks here; the stored photo is untouched -->
+      <button class="star monob" id="lbMono" type="button" aria-pressed="false" aria-label="Black and white" title="Black and white (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="half" d="M12 3.5a8.5 8.5 0 0 0 0 17z"/></svg></button>
       <!-- Favorite star: a button for the owner, a filled star for visitors on favorited photos -->
       <button class="star" id="lbStar" type="button" aria-pressed="false" aria-label="Add to favorites" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.65 5.45 5.98.84-4.33 4.2 1.03 5.95L12 17.03l-5.33 2.81 1.03-5.95-4.33-4.2 5.98-.84z"/></svg></button>
     </div>

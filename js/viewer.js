@@ -54,6 +54,8 @@ function showViewer() {
   $('lbCount').textContent = num;
   $('lbTitle').textContent = titleOf(p, viewPrefer);
   // Star: the owner can toggle it; visitors only see it on favorited photos.
+  $('lb').classList.toggle('mono', !!app.mono);
+  $('lbMono').classList.toggle('on', !!app.mono); $('lbMono').setAttribute('aria-pressed', !!app.mono);
   const star = $('lbStar');
   star.hidden = !app.editor && !p.fav;
   star.disabled = !app.editor;
@@ -119,6 +121,7 @@ addEventListener('keydown', e => {
   if ($('lb').hidden || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') closeViewer();
   else if ((e.key === 'f' || e.key === 'F') && app.editor) toggleFav();
+  else if (e.key === 'b' || e.key === 'B') toggleMono();
 });
 let tx = null, ty = 0;   // swipe left/right on phones
 $('lbStage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
@@ -167,6 +170,15 @@ async function toggleFav() {
   await save(on ? { fav: true, favAt: Date.now() } : { fav: false }, on ? 'Added to Favorites' : 'Removed from Favorites');
 }
 $('lbStar').onclick = toggleFav;
+
+/** Black & white: a look for the photo view only. It stays on as you move between photos until you turn it off. */
+function toggleMono() {
+  app.mono = !app.mono;
+  $('lb').classList.toggle('mono', app.mono);
+  $('lbMono').classList.toggle('on', app.mono);
+  $('lbMono').setAttribute('aria-pressed', app.mono);
+}
+$('lbMono').onclick = toggleMono;
 
 $('lbCover').onclick = async () => {
   const p = app.current[app.lbIndex]; if (!p || !viewPrefer) return;

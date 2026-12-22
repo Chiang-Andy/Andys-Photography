@@ -287,6 +287,14 @@ button.arow { width: 100%; background: none; border: 0; text-align: left; color:
 .star svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; transition: fill .25s, transform .3s var(--ease); }
 .star:not(:disabled):hover svg { transform: scale(1.12); }
 .star.on svg { fill: currentColor; }
+/* black & white button and look */
+.monob { margin-right: 0; }
+.monob svg { width: 22px; height: 22px; }
+.monob .half { fill: currentColor; stroke: none; }
+.star.monob.on svg { fill: none; }
+.monob.on circle { fill: currentColor; }
+#lbImg, #lbVid { transition: filter .45s var(--ease); }
+.lb.mono #lbImg, .lb.mono #lbVid { filter: grayscale(1) contrast(1.06); }
 .star:disabled { cursor: default; }
 .star.pop svg { animation: starpop .45s var(--ease); }
 @keyframes starpop { 40% { transform: scale(1.35) rotate(-8deg); } }
@@ -411,6 +419,10 @@ body.selecting .tile .tc { display: none; }
 .mappage .maplibregl-ctrl-icon { filter: invert(1); }
 .mappage .globebtn, .mappage .colorbtn { display: grid; place-items: center; color: var(--ink); }
 .mappage .colorbtn.on { color: #e8b04a; }
+.mappage .movebtn { display: grid; place-items: center; color: var(--ink); }
+.mappage .movebtn.on { color: #e8b04a; }
+/* unlocked pins: a dashed gold ring so it's obvious they can move */
+.pin.movable .pinimg { border: 2px dashed #e8b04a; cursor: grab; }
 .mappage .maplibregl-ctrl-attrib { background: rgba(20,20,20,.75); color: var(--mute); }
 .mappage .maplibregl-ctrl-attrib a { color: var(--ink); }
 .mappage .maplibregl-ctrl-attrib-button { filter: invert(1); background-color: transparent; }

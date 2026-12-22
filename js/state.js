@@ -13,7 +13,7 @@ const app = {
   current: [],          // the photos on screen, in order
   lbIndex: -1,          // which photo is open in the viewer (-1 = closed)
   vmode: 'reel',        // 'reel' or 'grid'
-  selecting: false,     // Select mode is on (owner)
+  mono: false, selecting: false,     // Select mode is on (owner)
   selected: new Set(),  // ids of the photos picked in Select mode
   render: () => {},     // set by main.js
 };
