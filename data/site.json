@@ -715,11 +715,21 @@
    "lat": 33.81365,
    "lng": -117.91974
   },
-  "getty-s-museum-villa-los-angeles": {
-   "name": "Getty's Museum Villa, Los Angeles",
-   "lat": 34.05369,
-   "lng": -118.24277,
+  "cat-koi-lounge-las-vegas": {
+   "name": "Cat & Koi Lounge, Las Vegas",
+   "lat": 36.16743,
+   "lng": -115.14841,
    "approx": true
+  },
+  "downtown-los-angeles": {
+   "name": "Downtown, Los Angeles",
+   "lat": 34.048,
+   "lng": -118.2521
+  },
+  "oyster-bar-las-vegas": {
+   "name": "Oyster Bar, Las Vegas",
+   "lat": 36.1195,
+   "lng": -115.17151
   }
  },
  "site": {
