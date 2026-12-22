@@ -714,6 +714,12 @@
    "name": "Disneyland, Anaheim",
    "lat": 33.81365,
    "lng": -117.91974
+  },
+  "getty-s-museum-villa-los-angeles": {
+   "name": "Getty's Museum Villa, Los Angeles",
+   "lat": 34.05369,
+   "lng": -118.24277,
+   "approx": true
   }
  },
  "site": {
