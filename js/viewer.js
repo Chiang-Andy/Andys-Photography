@@ -38,9 +38,11 @@ function showViewer() {
   const p = app.current[app.lbIndex]; if (!p) return closeViewer();
   const s = site();
   const img = $('lbImg'), vid = $('lbVid'), file = src(p.full);
-  $('lb').classList.toggle('print', !!s.print);
-  $('lbPrintWrap').hidden = !app.editor;
-  $('lbPrint').checked = !!s.print;
+  // Owner: the switch sets the site-wide default. Visitors: it changes only their own view (remembered in their browser).
+  const pr = app.editor ? !!s.print : printFor(s);
+  $('lb').classList.toggle('print', pr);
+  $('lbPrintWrap').hidden = false;
+  $('lbPrint').checked = pr;
   img.hidden = isVid(p); vid.hidden = !isVid(p);
   if (isVid(p)) {
     if (vid.dataset.src !== file) { vid.dataset.src = file; vid.poster = src(p.thumb); vid.src = file; vid.play().catch(() => {}); }
@@ -153,10 +155,21 @@ for (const id of ['lbCapIn', 'lbPlace', 'lbPeople', 'lbTagsIn'])
   $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('lbDate').addEventListener('change', () => { const v = $('lbDate').value; if (v) save({ taken: fromDay(v) }, 'Date saved'); });
 
-// White print border switch: changes the site-wide setting (the same one as in Site).
+// White print border switch. For the owner it changes the site-wide setting (the same one as in Site);
+// for visitors it only changes how photos look to them, and their browser remembers it.
+const PRINT_KEY = 'photo-site-print';
+function printFor(s) {
+  try { const v = localStorage.getItem(PRINT_KEY); if (v === '1' || v === '0') return v === '1'; } catch {}
+  return !!s.print;
+}
 $('lbPrint').addEventListener('change', async () => {
-  if (!app.db) return;
   const on = $('lbPrint').checked;
+  if (!app.editor) {
+    try { localStorage.setItem(PRINT_KEY, on ? '1' : '0'); } catch {}
+    $('lb').classList.toggle('print', on);
+    return;
+  }
+  if (!app.db) return;
   try { await app.db.doc('site/settings').set({ ...S.site, print: on }); toast(on ? 'Print border on' : 'Print border off'); }
   catch { toast('Couldn’t save'); }
 });
