@@ -717,8 +717,13 @@
   },
   "downtown-los-angeles": {
    "name": "Downtown, Los Angeles",
-   "lat": 34.048,
-   "lng": -118.2521
+   "lat": 34.03811,
+   "lng": -118.26386,
+   "moved": true,
+   "orig": {
+    "lat": 34.048,
+    "lng": -118.2521
+   }
   },
   "oyster-bar-las-vegas": {
    "name": "Oyster Bar, Las Vegas",
